@@ -310,7 +310,7 @@ def page_shell(
   <footer class="site-footer">
     <div class="wrap">
       <p>Hockey Skills &amp; Drills</p>
-      <p class="footer-links"><a href="{prefix}privacy/">Privacy</a> · <a href="{prefix}terms/">Terms</a></p>
+      <p class="footer-links"><a href="{prefix}feedback/">Feedback</a> · <a href="{prefix}privacy/">Privacy</a> · <a href="{prefix}terms/">Terms</a></p>
     </div>
   </footer>
 {extra_scripts}  <script src="{prefix}js/site.js?v={asset_version("js/site.js")}"></script>
@@ -366,6 +366,29 @@ def write_index(data: dict, labels: dict[str, str]) -> None:
       <h1>{esc(data['title'])}</h1>
       <p class="lede">Diagrams, animations, and bench-side steps. Each drill page plays a looping HTML animation. The PNG is the card thumbnail and the still diagram.</p>
     </section>
+    <aside class="welcome" id="welcome" hidden>
+      <div class="welcome-top">
+        <h2>Start here</h2>
+        <button type="button" class="welcome-close" data-welcome-dismiss aria-label="Dismiss">&times;</button>
+      </div>
+      <ol class="welcome-steps">
+        <li><strong>Find a drill.</strong> Use the tags below to filter, then open a card to watch the animation and read the steps.</li>
+        <li><strong>Build a practice plan.</strong> Add drills as you go, then <a href="plan/">open the plan</a> to set the order and times.</li>
+        <li><strong>Open it on your phone at the rink.</strong> From the plan, share a link or show the QR code so you can open the practice page on your phone.</li>
+      </ol>
+      <div class="welcome-actions">
+        <button class="btn primary" type="button" data-welcome-dismiss>Got it</button>
+        <a class="btn" href="feedback/">Request a drill or send feedback</a>
+      </div>
+    </aside>
+    <script>
+      (function () {{
+        var el = document.getElementById("welcome");
+        if (!el) return;
+        try {{ if (localStorage.getItem("hsd-welcome-dismissed") === "1") return; }} catch (error) {{}}
+        el.hidden = false;
+      }})();
+    </script>
     <div class="toolbar">
       <div class="toolbar-row">
         <p class="drill-count" id="drill-count">{count} drills</p>
@@ -992,7 +1015,7 @@ def write_account() -> None:
 
 CONTACT_EMAIL = "derekbraid@mail.grokbot.com"
 LEGAL_EFFECTIVE = "October 9, 2026"
-PRIVACY_EFFECTIVE = "November 13, 2026"
+PRIVACY_EFFECTIVE = "November 30, 2026"
 
 PRIVACY_BODY = f"""  <main id="content" class="wrap-read legal-page">
     <header class="drill-head">
@@ -1020,6 +1043,9 @@ PRIVACY_BODY = f"""  <main id="content" class="wrap-read legal-page">
     <h2>Google user data</h2>
     <p>We ask Google only for your basic profile (name, email address, and profile photo) and use it only to sign you in and show who is signed in. We do not use it for ads, do not sell it, and do not share it with anyone except the service providers below that run the site. Hockey Skills &amp; Drills' use and transfer of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
 
+    <h2>Feedback you send us</h2>
+    <p>The request-a-drill and feedback form stores the type of note, your message, an optional email address if you want a reply, and an optional age group. These notes are visible only to Derek. They are not published on the site. We use the optional email only to reply to you. To stop abuse, the form also counts submissions with a one-way hash of your IP address, not the address itself.</p>
+
     <h2>Usage statistics</h2>
     <ul>
       <li><strong>Vercel Web Analytics</strong> counts page views in aggregate (pages, referring sites, country, device type). It sets no cookies.</li>
@@ -1030,12 +1056,12 @@ PRIVACY_BODY = f"""  <main id="content" class="wrap-read legal-page">
     <p>To stop abuse, the site counts sign-in emails and plan changes. Those counters store a one-way hash of your IP address, email address, or account ID, not the value itself, and are cleared after about a day.</p>
 
     <h2>Cookies and browser storage</h2>
-    <p>The only cookies are the ones needed for sign-in (session, security check, and return page). The site keeps your unsaved plan and the random analytics ID in your browser's local storage. Clearing your browser data removes them.</p>
+    <p>The only cookies are the ones needed for sign-in (session, security check, and return page). The site keeps your unsaved plan, the random analytics ID, and whether you have dismissed the "Start here" welcome banner in your browser's local storage. Clearing your browser data removes them.</p>
 
     <h2>Who processes data for us</h2>
     <ul>
       <li><strong>Vercel</strong> hosts the site and runs the sign-in and plan features. Like any web host, it handles IP addresses to serve pages.</li>
-      <li><strong>Neon</strong> hosts the Postgres database that holds accounts, teams, rosters, lineups, saved plans, and the event log.</li>
+      <li><strong>Neon</strong> hosts the Postgres database that holds accounts, teams, rosters, lineups, saved plans, feedback notes, and the event log.</li>
       <li><strong>Google</strong> handles Google sign-in.</li>
       <li><strong>Resend</strong> will send email sign-in links once email sign-in is turned on. It receives only your email address and the link.</li>
     </ul>
@@ -1083,6 +1109,63 @@ TERMS_BODY = f"""  <main id="content" class="wrap-read legal-page">
 """
 
 
+def write_feedback() -> None:
+    body = """  <main id="content" class="wrap-read feedback-page">
+    <header class="drill-head">
+      <p class="kicker">Hockey Skills &amp; Drills</p>
+      <h1>Request a drill or send feedback</h1>
+      <p class="lede">Tell us what would help your practices. If you leave an email, we can reply. Notes are not published on the site.</p>
+    </header>
+    <form id="feedback-form">
+      <div class="hp" aria-hidden="true">
+        <label for="feedback-website">Website
+          <input id="feedback-website" name="website" type="text" tabindex="-1" autocomplete="off">
+        </label>
+      </div>
+      <label class="plan-title-label" for="feedback-kind">Type
+        <select id="feedback-kind" name="kind" required>
+          <option value="drill">Request a drill</option>
+          <option value="feedback">Feedback</option>
+          <option value="bug">Bug</option>
+        </select>
+      </label>
+      <label class="plan-title-label" for="feedback-message">Message
+        <textarea id="feedback-message" name="message" required maxlength="2000" rows="8" placeholder="What should we add or fix?"></textarea>
+      </label>
+      <label class="plan-title-label" for="feedback-email">Email (optional)
+        <input id="feedback-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="you@example.com">
+      </label>
+      <label class="plan-title-label" for="feedback-age">Age group (optional)
+        <select id="feedback-age" name="age_group">
+          <option value="">No age group</option>
+          <option value="U7">U7</option>
+          <option value="U9">U9</option>
+          <option value="U11">U11</option>
+          <option value="U13">U13</option>
+          <option value="U15">U15</option>
+          <option value="U18">U18</option>
+          <option value="Junior">Junior</option>
+          <option value="Adult">Adult</option>
+          <option value="Other">Other</option>
+        </select>
+      </label>
+      <div class="plan-actions">
+        <button class="btn primary" type="submit">Send</button>
+      </div>
+      <p class="plan-status" id="feedback-status" role="status"></p>
+    </form>
+    <div id="feedback-done" hidden>
+      <p>Thanks. Your note was sent.</p>
+      <p><a href="../">Back to the drills</a></p>
+    </div>
+  </main>
+"""
+    out = ROOT / "feedback"
+    out.mkdir(parents=True, exist_ok=True)
+    title = "Request a drill or send feedback · Hockey Skills & Drills"
+    (out / "index.html").write_text(page_shell(title, "../", body, page="feedback"), encoding="utf-8")
+
+
 def write_legal() -> None:
     pages = (
         ("privacy", "Privacy policy · Hockey Skills & Drills", PRIVACY_BODY),
@@ -1115,6 +1198,7 @@ def check_output(drills: list[dict]) -> None:
         ROOT / "account" / "index.html",
         ROOT / "privacy" / "index.html",
         ROOT / "terms" / "index.html",
+        ROOT / "feedback" / "index.html",
     ]
     for drill in drills:
         files.append(ROOT / "drills" / f"{drill['slug']}.md")
@@ -1283,6 +1367,7 @@ def check_output(drills: list[dict]) -> None:
         ROOT / "account" / "index.html",
         ROOT / "privacy" / "index.html",
         ROOT / "terms" / "index.html",
+        ROOT / "feedback" / "index.html",
     ]
     html_pages.extend(ROOT / "drills" / drill["slug"] / "index.html" for drill in drills)
     html_pages.extend(
@@ -1299,8 +1384,8 @@ def check_output(drills: list[dict]) -> None:
             raise SystemExit(f"{html_path.relative_to(ROOT)} should not link the admin page")
         if "/stats/" in text or "/stats?" in text:
             raise SystemExit(f"{html_path.relative_to(ROOT)} should not link private stats")
-        if 'privacy/">Privacy</a>' not in text or 'terms/">Terms</a>' not in text:
-            raise SystemExit(f"{html_path.relative_to(ROOT)} is missing the Privacy and Terms footer links")
+        if 'feedback/">Feedback</a>' not in text or 'privacy/">Privacy</a>' not in text or 'terms/">Terms</a>' not in text:
+            raise SystemExit(f"{html_path.relative_to(ROOT)} is missing the Feedback, Privacy, and Terms footer links")
         if "Fork or star" in text or "github.com" in text.lower():
             raise SystemExit(f"{html_path.relative_to(ROOT)} should not link GitHub or offer edits")
 
@@ -1316,7 +1401,7 @@ def publish_site() -> None:
         if source.is_file():
             shutil.copy2(source, SITE / name)
     shutil.copy2(ROOT / "index.html", SITE / "index.html")
-    for name in ("plan", "practice", "plans", "account", "privacy", "terms"):
+    for name in ("plan", "practice", "plans", "account", "privacy", "terms", "feedback"):
         shutil.copytree(ROOT / name, SITE / name)
     drills = SITE / "drills"
     drills.mkdir()
@@ -1365,6 +1450,7 @@ def publish_site() -> None:
         SITE / "account" / "index.html",
         SITE / "privacy" / "index.html",
         SITE / "terms" / "index.html",
+        SITE / "feedback" / "index.html",
         SITE / "js" / "site.js",
         SITE / "js" / "lineups.js",
         SITE / "css" / "lineups.css",
@@ -1406,6 +1492,7 @@ def main() -> None:
     write_practice_drills(data)
     write_plans()
     write_account()
+    write_feedback()
     write_legal()
     check_output(data["drills"])
     publish_site()

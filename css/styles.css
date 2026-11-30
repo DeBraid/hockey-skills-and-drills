@@ -961,6 +961,7 @@ main {
 
 .plan-title-label input,
 .plan-title-label textarea,
+.plan-title-label select,
 .plan-fields input,
 .plan-share-fallback,
 .rename-row input {
@@ -1902,6 +1903,7 @@ main.practice-page {
   .plan-chooser,
   .plan-lede,
   .plan-banner,
+  .welcome,
   .plan-tools,
   .plan-fields,
   .plan-item-actions,
@@ -2034,6 +2036,96 @@ main.practice-page {
     color: inherit;
     text-decoration: none;
   }
+}
+
+
+.welcome {
+  position: relative;
+  margin: 0 0 1.25rem;
+  padding: 1rem 1rem 1.05rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.welcome-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.welcome h2 {
+  margin: 0;
+  padding-top: 0.35rem;
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+}
+
+.welcome-close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: -0.25rem -0.35rem 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.welcome-close:hover {
+  background: var(--chip);
+}
+
+.welcome-steps {
+  margin: 0.7rem 0 1rem;
+  padding-left: 1.25rem;
+}
+
+.welcome-steps li + li {
+  margin-top: 0.55rem;
+}
+
+.welcome-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.welcome-actions .btn {
+  width: 100%;
+}
+
+.hp {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.feedback-page form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  position: relative;
+}
+
+.feedback-page .plan-actions {
+  margin-top: 0.2rem;
+}
+
+.feedback-page .plan-actions .btn {
+  width: 100%;
 }
 
 /* Site menu (all widths) (built by js/site.js; never on share views or print) */

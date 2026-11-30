@@ -49,6 +49,10 @@
       "destination": "/api/event"
     },
     {
+      "source": "/api/feedback/",
+      "destination": "/api/feedback"
+    },
+    {
       "source": "/api/teams/join/:token/",
       "destination": "/api/lineups?__lu=api-join&__t=:token"
     },

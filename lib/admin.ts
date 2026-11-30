@@ -1,6 +1,7 @@
 import { adminEmails, isAdminEmail } from "./admins.js"
 import { readSession, type AccountUser } from "./auth.js"
 import { getPool } from "./db.js"
+import { listFeedback, type FeedbackRow } from "./feedback.js"
 
 export { adminEmails }
 
@@ -33,7 +34,14 @@ export async function handleAdmin(request: Request): Promise<Response> {
   const includeAdmin = new URL(request.url).searchParams.get("include_admin") === "1"
   let html: string
   try {
-    html = renderDashboard(await loadStats(includeAdmin), user as AccountUser)
+    const stats = await loadStats(includeAdmin)
+    let notes: FeedbackRow[] = []
+    try {
+      notes = await listFeedback(100)
+    } catch (error) {
+      console.error("admin feedback list failed", error instanceof Error ? error.message : error)
+    }
+    html = renderDashboard(stats, user as AccountUser, notes)
   } catch (error) {
     console.error("admin dashboard failed", error instanceof Error ? error.message : error)
     html = page("<p>Could not load the stats. Try again in a minute.</p>")
@@ -188,7 +196,7 @@ export async function loadStats(includeAdmin = false): Promise<Stats> {
   }
 }
 
-export function renderDashboard(stats: Stats, viewer: AccountUser): string {
+export function renderDashboard(stats: Stats, viewer: AccountUser, notes: FeedbackRow[] = []): string {
   const byDays = (days: number) => stats.totals.find((row) => Number(row.days) === days) || {}
   const week = byDays(7)
   const month = byDays(30)
@@ -238,10 +246,28 @@ export function renderDashboard(stats: Stats, viewer: AccountUser): string {
   const toggle = stats.includeAdmin
     ? `<strong>Including your activity.</strong> <a href="/admin/">Hide my activity</a>`
     : `Your own activity is hidden. <a href="/admin/?include_admin=1">Include my activity</a>`
+  const kindLabel: Record<string, string> = { drill: "Request a drill", feedback: "Feedback", bug: "Bug" }
+  const noteRows = notes.length
+    ? notes
+        .map(
+          (row) =>
+            `<tr><th scope="row" class="nw">${when(row.created_at)}</th><td>${esc(kindLabel[row.kind] || row.kind)}</td><td>${esc(row.age_group || "—")}</td><td>${esc(row.email || "—")}</td><td class="msg">${esc(row.message)}</td></tr>`
+        )
+        .join("\n")
+    : `<tr><td colspan="5">No notes yet.</td></tr>`
   const body = `
   <p class="muted">Signed in as ${esc(viewer.email)}. Times are Toronto time. Events counted: ${num(stats.meta.events)} (${first}); ${num(stats.meta.excluded)} hidden (your activity and site tests).</p>
   <p class="toggle">${toggle}</p>
   <p><a href="${VERCEL_ANALYTICS_URL}" rel="noopener noreferrer" target="_blank">Open Vercel Web Analytics</a> for page views, referrers, countries, and devices. Vercel can't filter out one person: it stops counting a browser once you sign in on it, but visits from browsers where you haven't signed in are still in its numbers.</p>
+
+  <h2>Feedback</h2>
+  <p class="muted">Notes from the public form. Only you can see these. They are not published on the site.</p>
+  <div class="scroll"><table>
+    <thead><tr><th scope="col">When</th><th scope="col">Type</th><th scope="col">Age group</th><th scope="col">Email</th><th scope="col">Message</th></tr></thead>
+    <tbody>
+${noteRows}
+    </tbody>
+  </table></div>
 
   <h2>Totals</h2>
   <div class="scroll"><table>
@@ -299,6 +325,7 @@ function page(body: string): string {
     th[scope="row"], thead th:first-child { text-align: left; white-space: normal; }
     thead th { font-size: 0.85rem; color: #6b7785; }
     th.nw { white-space: nowrap; }
+    td.msg { text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; }
     .toggle { background: #8881; border-radius: 8px; padding: 8px 10px; }
     .tag { font-size: 0.75rem; border: 1px solid #8888; border-radius: 999px; padding: 0 6px; font-weight: 400; }
     a { color: #2563c9; }

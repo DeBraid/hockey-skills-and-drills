@@ -376,6 +376,11 @@ async function main(): Promise<void> {
   assert.doesNotMatch(home, /index\.html/)
   assert.match(home, /href="\.\/"/)
   assert.match(home, /href="drills\/cone-weave\/"/)
+  assert.match(home, /id="welcome"/)
+  assert.match(home, /Start here/)
+  assert.match(home, /href="feedback\/">Request a drill or send feedback</)
+  assert.match(home, /href="feedback\/">Feedback</)
+  assert.match(home, /data-welcome-dismiss/)
   const planHtml = fs.readFileSync(path.join(root, "plan/index.html"), "utf8")
   assert.match(planHtml, /id="plan-save" hidden/)
   assert.match(planHtml, /id="plan-share">Share/)
@@ -393,6 +398,12 @@ async function main(): Promise<void> {
   assert.equal(fs.existsSync(path.join(root, "public/media/cone-weave/cone-weave-anim.html")), true)
   assert.equal(fs.existsSync(path.join(root, "public/drills/cone-weave/index.html")), true)
   assert.equal(fs.existsSync(path.join(root, "public/plans/index.html")), true)
+  assert.equal(fs.existsSync(path.join(root, "public/feedback/index.html")), true)
+  const feedbackHtml = fs.readFileSync(path.join(root, "feedback/index.html"), "utf8")
+  assert.match(feedbackHtml, /id="feedback-form"/)
+  assert.match(feedbackHtml, /id="feedback-website"/)
+  assert.match(feedbackHtml, /Request a drill or send feedback/)
+  assert.doesNotMatch(feedbackHtml, /index\.html/)
   const plansHtml = fs.readFileSync(path.join(root, "plans/index.html"), "utf8")
   assert.match(plansHtml, /href="\.\.\/plan\/">New plan</)
   assert.match(plansHtml, /id="plans-list"/)
@@ -400,6 +411,8 @@ async function main(): Promise<void> {
   const siteJs = fs.readFileSync(path.join(root, "js/site.js"), "utf8")
   assert.match(siteJs, /item\("Plans", new URL\("plans\/", rootUrl\)\.href\)/)
   assert.doesNotMatch(siteJs, /item\("Plans", new URL\("plan\/", rootUrl\)\.href\)/)
+  assert.match(siteJs, /item\("Feedback", new URL\("feedback\/", rootUrl\)\.href\)/)
+  assert.match(siteJs, /hsd-welcome-dismissed/)
 
   ensureDatabase()
   setAuthEnv()
@@ -411,12 +424,14 @@ async function main(): Promise<void> {
   const { accountsReady, devMagicLinkEnabled, handleAuth, safeRedirectTarget } = await import("../lib/auth.js")
   const { handleAccount, handleEvent, handleHealth, handleMagicLink, handlePlanItem, handlePlansCollection } = await import("../lib/routes.js")
   const { handleAdmin } = await import("../lib/admin.js")
+  const { handleFeedback } = await import("../lib/feedback.js")
   const { blockedStaticPath } = await import("../lib/static-guard.js")
 
   await getPool().query("TRUNCATE users CASCADE")
   await getPool().query("TRUNCATE verification_token")
   await getPool().query("TRUNCATE rate_limits")
   await getPool().query("TRUNCATE events")
+  await getPool().query("TRUNCATE feedback")
   delete process.env.ADMIN_EMAILS
 
   const previousSecret = process.env.AUTH_SECRET
@@ -552,6 +567,7 @@ async function main(): Promise<void> {
     else if (pathname.startsWith("/api/plans/")) response = await handlePlanItem(request)
     else if (pathname.startsWith("/api/auth/")) response = await handleAuth(request)
     else if (pathname === "/api/event") response = await handleEvent(request)
+    else if (pathname === "/api/feedback") response = await handleFeedback(request)
     else if (pathname === "/admin" || pathname === "/admin/") response = await handleAdmin(request)
     else response = new Response("Not found", { status: 404 })
     res.statusCode = response.status
@@ -790,6 +806,78 @@ async function main(): Promise<void> {
     assert.match(adminHtml, /vercel\.com\/debraids-projects\/hockey-skills-and-drills\/analytics/)
     assert.doesNotMatch(adminHtml, /<script/i)
     assert.equal((await fetch(`${origin}/admin`, { method: "POST", headers: { cookie: coachA.header() } })).status, 404)
+    assert.match(adminHtml, /No notes yet/)
+    assert.doesNotMatch(adminHtml, /Need a half-ice give-and-go/)
+
+    // Public feedback form. Notes are stored privately and shown only on /admin.
+    const feedbackHeaders = { origin, "content-type": "application/json", "x-forwarded-for": "203.0.113.10" }
+    const postFeedback = (body: unknown, headers: Record<string, string> = feedbackHeaders) =>
+      fetch(`${origin}/api/feedback`, {
+        method: "POST",
+        headers,
+        body: typeof body === "string" ? body : JSON.stringify(body),
+      })
+    const saved = await postFeedback({
+      kind: "drill",
+      message: "Need a half-ice give-and-go for U11.",
+      email: "coach-note@example.com",
+      age_group: "U11",
+    })
+    assert.equal(saved.status, 201)
+    assert.deepEqual(await saved.json(), { ok: true })
+    const missing = await postFeedback({ kind: "drill", message: "   " })
+    assert.equal(missing.status, 400)
+    const badKind = await postFeedback({ kind: "other", message: "Please add this." })
+    assert.equal(badKind.status, 400)
+    const badEmail = await postFeedback({ kind: "feedback", message: "Loved the animations.", email: "not-an-email" })
+    assert.equal(badEmail.status, 400)
+    const badAge = await postFeedback({ kind: "bug", message: "The QR was blank.", age_group: "Peewee" })
+    assert.equal(badAge.status, 400)
+    const tooLong = await postFeedback({ kind: "feedback", message: "x".repeat(2001) })
+    assert.equal(tooLong.status, 400)
+    const honeypot = await postFeedback({
+      kind: "bug",
+      message: "Ignore this bot.",
+      website: "https://spam.example",
+    })
+    assert.equal(honeypot.status, 200)
+    assert.deepEqual(await honeypot.json(), { ok: true })
+    const feedbackNoOrigin = await postFeedback({ kind: "feedback", message: "Hello" }, { "content-type": "application/json" })
+    assert.equal(feedbackNoOrigin.status, 403)
+    const getAttempt = await fetch(`${origin}/api/feedback`)
+    assert.equal(getAttempt.status, 405)
+    const getBody = await getAttempt.text()
+    assert.doesNotMatch(getBody, /Need a half-ice give-and-go|coach-note@example.com/)
+    const hiddenNote = await adminGet(coachB)
+    assert.equal(hiddenNote.status, 404)
+    assert.doesNotMatch(await hiddenNote.text(), /Need a half-ice give-and-go|coach-note@example.com/)
+    const adminNotes = await (await adminGet(coachA)).text()
+    assert.match(adminNotes, /Need a half-ice give-and-go for U11/)
+    assert.match(adminNotes, /coach-note@example.com/)
+    assert.match(adminNotes, /Request a drill/)
+    assert.match(adminNotes, />U11</)
+    assert.doesNotMatch(adminNotes, /Ignore this bot/)
+    const columns = await getPool().query(
+      "SELECT column_name FROM information_schema.columns WHERE table_name = 'feedback' ORDER BY column_name"
+    )
+    assert.deepEqual(
+      columns.rows.map((row) => row.column_name),
+      ["age_group", "created_at", "email", "id", "kind", "message", "user_id"]
+    )
+    const stored = await getPool().query("SELECT kind, message, email, age_group FROM feedback")
+    assert.equal(stored.rows.length, 1)
+    assert.deepEqual(stored.rows[0], {
+      kind: "drill",
+      message: "Need a half-ice give-and-go for U11.",
+      email: "coach-note@example.com",
+      age_group: "U11",
+    })
+    for (let i = 0; i < 4; i += 1) {
+      const extra = await postFeedback({ kind: "feedback", message: `Another note ${i + 2}.` })
+      assert.equal(extra.status, 201, `feedback ${i + 2}`)
+    }
+    const overLimit = await postFeedback({ kind: "feedback", message: "This should be limited." })
+    assert.equal(overLimit.status, 429)
 
     // Lineup schedules stay on their own team feeds. Everyone except an admin gets 404.
     const { handleLineups } = await import("../lib/lineup-routes.js")
