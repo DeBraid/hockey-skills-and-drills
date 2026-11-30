@@ -111,6 +111,23 @@ export async function handleU11SelectStats(request: Request, verifiedUser?: Acco
   return handleStatsView(request, U11_SELECT_CONFIG, verifiedUser)
 }
 
+export async function handleStatsHub(request: Request, verifiedUser?: AccountUser): Promise<Response> {
+  if (request.method !== "GET" && request.method !== "HEAD") return notFound()
+  const user = verifiedUser ?? (await readSession(request))
+  if (!isAdmin(user)) return notFound()
+
+  return new Response(request.method === "HEAD" ? null : renderStatsHubPage(), {
+    status: 200,
+    headers: {
+      "content-type": "text/html; charset=utf-8",
+      "cache-control": "private, no-store",
+      "x-robots-tag": "noindex, nofollow",
+      "referrer-policy": "no-referrer",
+      "x-content-type-options": "nosniff",
+    },
+  })
+}
+
 async function handleStatsView(
   request: Request,
   config: StatsViewConfig,
@@ -513,13 +530,7 @@ export function renderU11StatsPage(
 
   const body = `
   <main class="sheet">
-    <nav class="crumb muted" aria-label="Private navigation">
-      <a href="/">← Drill library</a>
-      <span aria-hidden="true">·</span>
-      <a href="/admin/">Site stats</a>
-      <span aria-hidden="true">·</span>
-      <a href="${esc(config.otherView.href)}">${esc(config.otherView.label)}</a>
-    </nav>
+    ${statsNav(config.otherView)}
 
     <header class="mast">
       <h1>${esc(config.title)}</h1>
@@ -749,12 +760,68 @@ function renderMissing(
 ): string {
   return pageShell(`
   <main class="sheet">
-    <nav class="crumb muted"><a href="/">← Drill library</a> · <a href="/admin/">Site stats</a> · <a href="${esc(config.otherView.href)}">${esc(config.otherView.label)}</a></nav>
+    ${statsNav(config.otherView)}
     <header class="mast">
       <h1>${esc(config.title)}</h1>
       <p class="subtitle">${esc(message)}</p>
     </header>
   </main>`, config)
+}
+
+const STATS_HUB_CONFIG: StatsViewConfig = {
+  key: "",
+  title: "Stats",
+  pageTitle: "Stats · Hockey Skills & Drills",
+  subtitle: "League scoring, goalies, and standings for your teams.",
+  missingMessage: "",
+  defaultFocusTeam: "",
+  focusShortLabel: "",
+  defaultSource: "",
+  colophonNote: "",
+  otherView: { href: "/", label: "Drill library" },
+}
+
+function statsNav(extra?: { href: string; label: string }, backToHub = true): string {
+  const parts = []
+  if (backToHub) {
+    parts.push(`<a href="/stats/">← Stats</a>`)
+    parts.push(`<a href="/">Drill library</a>`)
+  } else {
+    parts.push(`<a href="/">← Drill library</a>`)
+  }
+  parts.push(`<a href="/admin/">Site stats</a>`)
+  if (extra) parts.push(`<a href="${esc(extra.href)}">${esc(extra.label)}</a>`)
+  const sep = `\n      <span aria-hidden="true">·</span>\n      `
+  return `<nav class="crumb muted" aria-label="Private navigation">
+      ${parts.join(sep)}
+    </nav>`
+}
+
+export function renderStatsHubPage(): string {
+  return pageShell(`
+  <main class="sheet">
+    ${statsNav(undefined, false)}
+    <header class="mast">
+      <h1>Stats</h1>
+      <p class="subtitle">League scoring, goalies, and standings for your teams.</p>
+    </header>
+    <ul class="hub-list">
+      <li>
+        <a class="hub-card" href="/stats/u11">
+          <span class="hub-kicker">House</span>
+          <span class="hub-title">U11 Stars</span>
+          <span class="hub-note">WNMH house league</span>
+        </a>
+      </li>
+      <li>
+        <a class="hub-card" href="/stats/u11-select">
+          <span class="hub-kicker">Select</span>
+          <span class="hub-title">U11 Flying Aces</span>
+          <span class="hub-note">West Niagara Select</span>
+        </a>
+      </li>
+    </ul>
+  </main>`, STATS_HUB_CONFIG)
 }
 
 function pageShell(body: string, config: StatsViewConfig = U11_HOUSE_CONFIG): string {
@@ -828,9 +895,57 @@ function pageShell(body: string, config: StatsViewConfig = U11_HOUSE_CONFIG): st
 
     .crumb {
       display: flex;
+      flex-wrap: wrap;
       gap: 8px;
       font-size: 12px;
       margin-bottom: 12px;
+    }
+
+    .hub-list {
+      list-style: none;
+      margin: 20px 0 0;
+      padding: 0;
+      display: grid;
+      gap: 12px;
+    }
+
+    .hub-card {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: inherit;
+      text-decoration: none;
+      min-height: 44px;
+      background: transparent;
+    }
+
+    .hub-card:hover,
+    .hub-card:focus-visible {
+      text-decoration: none;
+      border-color: var(--link);
+      background: var(--focus-tint);
+    }
+
+    .hub-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .hub-title {
+      font-family: var(--serif);
+      font-size: 1.35rem;
+      line-height: 1.2;
+    }
+
+    .hub-note {
+      font-size: 13px;
+      color: var(--muted);
     }
 
     .mast h1 {
@@ -1340,6 +1455,8 @@ function pageShell(body: string, config: StatsViewConfig = U11_HOUSE_CONFIG): st
       body { font-size: 17px; }
       .sheet { max-width: 960px; padding: 32px 36px 80px; }
       .crumb { font-size: 15px; margin-bottom: 16px; }
+      .hub-title { font-size: 1.6rem; }
+      .hub-kicker, .hub-note { font-size: 14px; }
       .mast h1 { font-size: 2rem; }
       .subtitle { font-size: 16px; }
       .macro { gap: 16px; margin: 22px 0 28px; padding: 14px 0; }

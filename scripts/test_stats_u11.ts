@@ -2,8 +2,10 @@ import assert from "node:assert/strict"
 import { JSDOM } from "jsdom"
 import adminHandler from "../api/admin.js"
 import {
+  handleStatsHub,
   handleU11SelectStats,
   handleU11Stats,
+  renderStatsHubPage,
   renderU11StatsPage,
   U11_SELECT_CONFIG,
   type LeagueStatsRecord,
@@ -71,8 +73,8 @@ async function main(): Promise<void> {
   process.env.ADMIN_EMAILS = "coach@example.com"
   delete process.env.AUTH_SECRET
 
-  // Logged-out GET /stats/u11 and /stats/u11-select via admin dispatch and direct handlers must return 404.
-  for (const view of ["u11", "u11-select"]) {
+  // Logged-out GET /stats/, /stats/u11 and /stats/u11-select via admin dispatch and direct handlers must return 404.
+  for (const view of ["stats", "u11", "u11-select"]) {
     const loggedOutViaAdmin = await adminHandler.fetch(new Request(`https://hockey.derekbraid.com/api/admin?__admin=${view}`))
     assert.equal(loggedOutViaAdmin.status, 404)
     assert.equal(loggedOutViaAdmin.headers.get("x-robots-tag"), "noindex, nofollow")
@@ -83,6 +85,9 @@ async function main(): Promise<void> {
 
   const loggedOutSelectDirect = await handleU11SelectStats(new Request("https://hockey.derekbraid.com/stats/u11-select"))
   assert.equal(loggedOutSelectDirect.status, 404)
+
+  const loggedOutHubDirect = await handleStatsHub(new Request("https://hockey.derekbraid.com/stats/"))
+  assert.equal(loggedOutHubDirect.status, 404)
 
   // Non-admin user must receive 404 on both routes.
   const otherUser = {
@@ -96,6 +101,7 @@ async function main(): Promise<void> {
     (await handleU11SelectStats(new Request("https://hockey.derekbraid.com/stats/u11-select"), otherUser)).status,
     404
   )
+  assert.equal((await handleStatsHub(new Request("https://hockey.derekbraid.com/stats/"), otherUser)).status, 404)
 
   // POST method must receive 404 even with an admin user.
   const adminUser = {
@@ -113,6 +119,10 @@ async function main(): Promise<void> {
       .status,
     404
   )
+  assert.equal(
+    (await handleStatsHub(new Request("https://hockey.derekbraid.com/stats/", { method: "POST" }), adminUser)).status,
+    404
+  )
 
   // Empty ADMIN_EMAILS denies everyone.
   process.env.ADMIN_EMAILS = ""
@@ -121,6 +131,7 @@ async function main(): Promise<void> {
     (await handleU11SelectStats(new Request("https://hockey.derekbraid.com/stats/u11-select"), adminUser)).status,
     404
   )
+  assert.equal((await handleStatsHub(new Request("https://hockey.derekbraid.com/stats/"), adminUser)).status, 404)
 
   // Rendered HTML for House includes key sections, noindex meta, Toronto timestamp, and omits SV%.
   const html = renderU11StatsPage(SAMPLE)
@@ -270,6 +281,34 @@ async function main(): Promise<void> {
   wsmhaRow.click()
   assert.deepEqual(focusedTeams(selectDom, ".st-row"), ["West Niagara Flying Aces U11"])
   selectDom.window.close()
+
+  // Authorized GET/HEAD /stats/ serves the hub with House and Select links. No database.
+  process.env.ADMIN_EMAILS = "coach@example.com"
+  const hubGet = await handleStatsHub(new Request("https://hockey.derekbraid.com/stats/"), adminUser)
+  assert.equal(hubGet.status, 200)
+  assert.equal(hubGet.headers.get("cache-control"), "private, no-store")
+  assert.equal(hubGet.headers.get("x-robots-tag"), "noindex, nofollow")
+  const hubHtml = await hubGet.text()
+  const hubFromRender = renderStatsHubPage()
+  assert.equal(hubHtml, hubFromRender)
+  assert.match(hubHtml, /<meta name="robots" content="noindex, nofollow">/)
+  assert.match(hubHtml, /<meta name="color-scheme" content="light dark">/)
+  assert.match(hubHtml, /prefers-color-scheme: dark/)
+  assert.match(hubHtml, /href="\/stats\/u11"/)
+  assert.match(hubHtml, /href="\/stats\/u11-select"/)
+  assert.match(hubHtml, />House</)
+  assert.match(hubHtml, />U11 Stars</)
+  assert.match(hubHtml, />Select</)
+  assert.match(hubHtml, />U11 Flying Aces</)
+  assert.match(html, /href="\/stats\/"/)
+  assert.match(selectHtml, /href="\/stats\/"/)
+
+  const hubHead = await handleStatsHub(new Request("https://hockey.derekbraid.com/stats/", { method: "HEAD" }), adminUser)
+  assert.equal(hubHead.status, 200)
+  assert.equal(await hubHead.text(), "")
+
+  const hubViaAdmin = await adminHandler.fetch(new Request("https://hockey.derekbraid.com/api/admin?__admin=stats"))
+  assert.equal(hubViaAdmin.status, 404)
 
   console.log("stats u11 ok")
 }
