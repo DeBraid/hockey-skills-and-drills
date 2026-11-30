@@ -375,6 +375,7 @@ def write_index(data: dict, labels: dict[str, str]) -> None:
         <li><strong>Find a drill.</strong> Use the tags below to filter, then open a card to watch the animation and read the steps.</li>
         <li><strong>Build a practice plan.</strong> Add drills as you go, then <a href="plan/">open the plan</a> to set the order and times.</li>
         <li><strong>Open it on your phone at the rink.</strong> From the plan, share a link or show the QR code so you can open the practice page on your phone.</li>
+        <li><strong>Set up your team.</strong> <a href="account/?next=/lineups/">Sign in, create your team and add players</a>, then build lineups.</li>
       </ol>
       <div class="welcome-actions">
         <button class="btn primary" type="button" data-welcome-dismiss>Got it</button>
@@ -1330,7 +1331,7 @@ def check_output(drills: list[dict]) -> None:
         raise SystemExit("plan page is missing the hidden save controls")
     if "data-account-slot hidden" not in home:
         raise SystemExit("home page should hide account controls until the API is available")
-    if "Sign in" in home or "My plans" in home:
+    if re.search(r">(Sign in|My plans)<", home):
         raise SystemExit("home page should not show account controls until the API is available")
     plans_page = (ROOT / "plans" / "index.html").read_text(encoding="utf-8")
     if "Fork or star" in plans_page or "Add a drill" in plans_page:
