@@ -2476,8 +2476,9 @@
   }
 
 
-  // Mobile menu: Drills, Plans, and (any signed-in coach) Lineups and Rosters.
-  // Admin is a separate check and stays limited to ADMIN_EMAILS.
+  // Menu (hamburger at every width): Drills, Plans, and (any signed-in coach)
+  // Lineups and Rosters. Stats and Admin stay limited to ADMIN_EMAILS, the
+  // same server-side gate those pages already use.
   function initMobileMenu() {
     var inner = document.querySelector(".site-header .header-inner");
     if (!inner || inner.querySelector(".menu-btn")) return;
@@ -2550,6 +2551,11 @@
       item("Rosters", new URL("lineups/rosters/", rootUrl).href);
       fetch(new URL("admin/", rootUrl).href, { method: "HEAD", credentials: "same-origin" }).then(function (res) {
         if (!res.ok) return;
+        var statsItem = item("Stats", new URL("stats/", rootUrl).href);
+        var statsAnchor = statsItem.querySelector("a");
+        if (statsAnchor && /\/stats(\/|$)/.test(location.pathname)) {
+          statsAnchor.setAttribute("aria-current", "page");
+        }
         item("Admin", new URL("admin/", rootUrl).href);
       }).catch(function () {});
     });

@@ -253,6 +253,14 @@
       "destination": "/api/admin"
     },
     {
+      "source": "/stats",
+      "destination": "/api/admin?__admin=stats"
+    },
+    {
+      "source": "/stats/",
+      "destination": "/api/admin?__admin=stats"
+    },
+    {
       "source": "/stats/u11",
       "destination": "/api/admin?__admin=u11"
     },
