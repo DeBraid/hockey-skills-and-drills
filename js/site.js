@@ -6,6 +6,7 @@
   var EXCLUDE_KEY = "hsd-exclude-stats";
   var IMPORT_KEY = "hsd-import-offered";
   var SORT_KEY = "hsd-drill-sort";
+  var WELCOME_KEY = "hsd-welcome-dismissed";
   var accountState = { ready: false, enabled: false, google: false, email: false, user: null };
   var accountReady = [];
 
@@ -1107,7 +1108,7 @@
 
   // Menu first, and each feature isolated, so one failure (e.g. storage
   // blocked in an in-app browser) can never hide the phone menu.
-  [initMobileMenu, initPlanPage, initPracticePage, initPlansPage, initAccountPage, initAccounts, trackPageView].forEach(function (fn) {
+  [initMobileMenu, initWelcome, initFeedbackPage, initPlanPage, initPracticePage, initPlansPage, initAccountPage, initAccounts, trackPageView].forEach(function (fn) {
     try { fn(); } catch (error) { if (window.console) console.error(error); }
   });
 
@@ -2476,9 +2477,103 @@
   }
 
 
-  // Menu (hamburger at every width): Drills, Plans, and (any signed-in coach)
-  // Lineups and Rosters. Stats and Admin stay limited to ADMIN_EMAILS, the
-  // same server-side gate those pages already use.
+  function welcomeDismissed() {
+    try {
+      return localStorage.getItem(WELCOME_KEY) === "1";
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function dismissWelcome(banner) {
+    try {
+      localStorage.setItem(WELCOME_KEY, "1");
+    } catch (error) {
+      // Banner still hides for this visit when storage is blocked.
+    }
+    if (banner) banner.hidden = true;
+  }
+
+  // First-visit "Start here" banner on the home page. Markup is hidden until
+  // a small inline script (or this function) shows it for new visitors.
+  function initWelcome() {
+    var banner = document.getElementById("welcome");
+    if (!banner) return;
+    if (welcomeDismissed()) {
+      banner.hidden = true;
+      return;
+    }
+    banner.hidden = false;
+    banner.querySelectorAll("[data-welcome-dismiss]").forEach(function (control) {
+      control.addEventListener("click", function () { dismissWelcome(banner); });
+    });
+  }
+
+  function initFeedbackPage() {
+    var form = document.getElementById("feedback-form");
+    if (!form) return;
+    var status = document.getElementById("feedback-status");
+    var done = document.getElementById("feedback-done");
+    var submit = form.querySelector('button[type="submit"]');
+    var emailInput = document.getElementById("feedback-email");
+    whenAccountReady(function (state) {
+      if (emailInput && !emailInput.value && state.user && state.user.email) {
+        emailInput.value = state.user.email;
+      }
+    });
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      if (status) status.textContent = "";
+      var payload = {
+        kind: valueOf("feedback-kind"),
+        message: valueOf("feedback-message"),
+        email: valueOf("feedback-email"),
+        age_group: valueOf("feedback-age"),
+        website: valueOf("feedback-website")
+      };
+      if (!payload.message) {
+        if (status) status.textContent = "Write a message.";
+        var message = document.getElementById("feedback-message");
+        if (message) message.focus();
+        return;
+      }
+      if (submit) submit.disabled = true;
+      fetch(new URL("api/feedback", rootUrl).href, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(payload)
+      }).then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (data) {
+          return { ok: res.ok, status: res.status, data: data };
+        });
+      }).then(function (result) {
+        if (result.ok) {
+          form.hidden = true;
+          if (done) done.hidden = false;
+          if (status) status.textContent = "";
+          return;
+        }
+        if (status) {
+          status.textContent = (result.data && result.data.error) || (result.status === 429
+            ? "Too many notes sent. Try again later."
+            : "Could not send that note. Try again.");
+        }
+        if (submit) submit.disabled = false;
+      }).catch(function () {
+        if (status) status.textContent = "Could not send that note. Try again.";
+        if (submit) submit.disabled = false;
+      });
+    });
+    function valueOf(id) {
+      var node = document.getElementById(id);
+      return node && typeof node.value === "string" ? node.value.trim() : "";
+    }
+  }
+
+  // Menu (hamburger at every width): Drills, Plans, Feedback, and (any
+  // signed-in coach) Lineups and Rosters. Stats and Admin stay limited to
+  // ADMIN_EMAILS, the same server-side gate those pages already use.
   function initMobileMenu() {
     var inner = document.querySelector(".site-header .header-inner");
     if (!inner || inner.querySelector(".menu-btn")) return;
@@ -2512,6 +2607,9 @@
     var plansItem = item("Plans", new URL("plans/", rootUrl).href);
     var plansAnchor = plansItem.querySelector("a");
     if (plansAnchor && onPlansPage()) plansAnchor.setAttribute("aria-current", "page");
+    var feedbackItem = item("Feedback", new URL("feedback/", rootUrl).href);
+    var feedbackAnchor = feedbackItem.querySelector("a");
+    if (feedbackAnchor && onFeedbackPage()) feedbackAnchor.setAttribute("aria-current", "page");
     inner.appendChild(btn);
     inner.appendChild(panel);
     function setOpen(open) {
@@ -2628,6 +2726,11 @@
   function onPlansPage() {
     var path = window.location.pathname;
     return /\/plans\/(index\.html)?$/.test(path) || /\/plans$/.test(path);
+  }
+
+  function onFeedbackPage() {
+    var path = window.location.pathname;
+    return /\/feedback\/(index\.html)?$/.test(path) || /\/feedback$/.test(path);
   }
 
   function accountStatusNode() {
