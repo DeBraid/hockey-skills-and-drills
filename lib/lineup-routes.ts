@@ -22,6 +22,7 @@ import {
   type Lineup,
   type Team,
 } from "./lineups.js"
+import { importPlayers } from "./roster-import.js"
 import { listTeamPlans } from "./plans.js"
 import { renderEditor, renderList, renderMessage, renderRoster, renderShared, renderRosters, renderTeams, renderJoin } from "./lineup-pages.js"
 import { consumeLimit } from "./rate-limit.js"
@@ -63,6 +64,7 @@ type Route =
   | "api-item"
   | "api-share"
   | "api-roster"
+  | "api-roster-import"
   | "api-player"
   | "api-view"
   | "api-my-teams"
@@ -85,6 +87,7 @@ const ROUTES = new Set<Route>([
   "api-item",
   "api-share",
   "api-roster",
+  "api-roster-import",
   "api-player",
   "api-view",
   "api-my-teams",
@@ -162,6 +165,9 @@ export async function handleLineups(request: Request): Promise<Response> {
         if (method === "GET") return json({ players: await listPlayers(team.id) })
         if (method === "POST") return json({ player: await addPlayer(team.id, await readBody(request)) }, 201)
         return json({ error: "Method not allowed." }, 405)
+      case "api-roster-import":
+        if (method !== "POST") return json({ error: "Method not allowed." }, 405)
+        return json(await importPlayers(team.id, await readBody(request)))
       case "api-player":
         if (method === "PATCH") {
           return (await setPreferred(team.id, id, await readBody(request))) ? json({ ok: true }) : json({ error: "Player not found." }, 404)

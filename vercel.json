@@ -157,6 +157,14 @@
       "destination": "/api/lineups?__lu=edit&__team=:team&__id=:id"
     },
     {
+      "source": "/api/lineups/team/:team/roster/import",
+      "destination": "/api/lineups?__lu=api-roster-import&__team=:team"
+    },
+    {
+      "source": "/api/lineups/team/:team/roster/import/",
+      "destination": "/api/lineups?__lu=api-roster-import&__team=:team"
+    },
+    {
       "source": "/api/lineups/team/:team/roster/:id",
       "destination": "/api/lineups?__lu=api-player&__team=:team&__id=:id"
     },

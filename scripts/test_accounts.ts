@@ -1025,6 +1025,7 @@ async function main(): Promise<void> {
         `__lu=list&__team=${teamId}`,
         `__lu=roster&__team=${teamId}`,
         `__lu=api-roster&__team=${teamId}`,
+        `__lu=api-roster-import&__team=${teamId}`,
         `__lu=api-collection&__team=${teamId}`,
         `__lu=api-team&__team=${teamId}`,
       ]) {
@@ -1033,14 +1034,33 @@ async function main(): Promise<void> {
         assert.equal(await hiddenTeam.text(), "Not found")
       }
     }
-    const badInitial = await teamRequest(coachB, `__lu=api-roster&__team=${teamId}`, "POST", {
+    const truncated = await teamRequest(coachB, `__lu=api-roster&__team=${teamId}`, "POST", {
       number: 8,
       firstName: "Alex",
-      lastInitial: "Smith",
+      lastInitial: "LastnameZ",
       position: "D",
     })
-    assert.equal(badInitial.status, 400)
-    assert.match((await badInitial.json()).error, /one or two letters/)
+    assert.equal(truncated.status, 201)
+    assert.equal((await truncated.json()).player.lastInitial, "L")
+    const combined = await teamRequest(coachB, `__lu=api-roster&__team=${teamId}`, "POST", {
+      number: 16,
+      firstName: "SkaterA LastnameZ",
+      lastInitial: "",
+      position: "F",
+    })
+    assert.equal(combined.status, 201)
+    const combinedPlayer = (await combined.json()).player as { firstName: string; lastInitial: string }
+    assert.equal(combinedPlayer.firstName, "SkaterA")
+    assert.equal(combinedPlayer.lastInitial, "L")
+    assert.doesNotMatch(combinedPlayer.firstName, /LastnameZ/)
+    const firstOnly = await teamRequest(coachB, `__lu=api-roster&__team=${teamId}`, "POST", {
+      number: 18,
+      firstName: "PlayerOne",
+      lastInitial: "",
+      position: "F",
+    })
+    assert.equal(firstOnly.status, 201)
+    assert.equal((await firstOnly.json()).player.lastInitial, "")
     const added = await teamRequest(coachB, `__lu=api-roster&__team=${teamId}`, "POST", {
       number: 7,
       practiceNumber: 17,
@@ -1063,7 +1083,7 @@ async function main(): Promise<void> {
       position: "D",
     })
     assert.equal(twoLetters.status, 201)
-    assert.equal((await twoLetters.json()).player.lastInitial, "JO")
+    assert.equal((await twoLetters.json()).player.lastInitial, "J")
     const goalie = await teamRequest(coachB, `__lu=api-roster&__team=${teamId}`, "POST", {
       number: 1,
       firstName: "Pat",
@@ -1075,9 +1095,47 @@ async function main(): Promise<void> {
     const rosterPage = await teamRequest(coachB, `__lu=roster&__team=${teamId}`)
     assert.equal(rosterPage.status, 200)
     const rosterHtml = await rosterPage.text()
-    assert.match(rosterHtml, /maxlength="2"/)
+    assert.match(rosterHtml, /maxlength="1"/)
     assert.match(rosterHtml, /Sam/)
+    assert.match(rosterHtml, /Import from CSV or paste a list/)
+    assert.match(rosterHtml, /Last names are shortened to one initial before saving — full names are never stored\./)
     assert.doesNotMatch(rosterHtml, /name="lastName"|parent|guardian/i)
+    assert.doesNotMatch(rosterHtml, /LastnameZ/)
+    const hiddenImportPost = await teamRequest(null, `__lu=api-roster-import&__team=${teamId}`, "POST", {
+      players: [{ firstName: "ForwardC", lastInitial: "L", number: 19, position: "F" }],
+    })
+    assert.equal(hiddenImportPost.status, 404)
+    const outsiderImport = await teamRequest(freshCoach, `__lu=api-roster-import&__team=${teamId}`, "POST", {
+      players: [{ firstName: "ForwardC", lastInitial: "L", number: 19, position: "F" }],
+    })
+    assert.equal(outsiderImport.status, 404)
+    const rosterImported = await teamRequest(coachB, `__lu=api-roster-import&__team=${teamId}`, "POST", {
+      players: [
+        { firstName: "GoalieB LastnameY", lastInitial: "", number: 31, position: "G" },
+        { firstName: "ForwardC", lastInitial: "LastnameX", number: 19, position: "F" },
+        { firstName: "DefenseD", lastInitial: "", number: 4, position: "D" },
+        { firstName: "Sam", lastInitial: "Q", number: 99, position: "F" },
+      ],
+    })
+    assert.equal(rosterImported.status, 200)
+    const importedBody = (await rosterImported.json()) as {
+      added: number
+      alreadyOnRoster: number
+      message: string
+      players: { firstName: string; lastInitial: string }[]
+    }
+    assert.equal(importedBody.added, 3)
+    assert.equal(importedBody.alreadyOnRoster, 1)
+    assert.match(importedBody.message, /Added 3 players \(1 already on roster skipped\)\./)
+    assert.deepEqual(
+      importedBody.players.map((row) => `${row.firstName}|${row.lastInitial}`),
+      ["GoalieB|L", "ForwardC|L", "DefenseD|"]
+    )
+    for (const row of importedBody.players) {
+      assert.ok(row.lastInitial.length <= 1)
+      assert.doesNotMatch(row.firstName, /Lastname/i)
+    }
+    assert.doesNotMatch(JSON.stringify(importedBody), /LastnameY|LastnameX/)
     const lineup = await teamRequest(coachB, `__lu=api-collection&__team=${teamId}`, "POST", {
       title: "Sat vs Hawks",
       slots: { LW: [player.id] },
