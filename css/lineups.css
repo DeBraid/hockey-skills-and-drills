@@ -113,7 +113,7 @@
 @media print {
   @page { margin: 12mm; }
   body { background: #fff !important; color: #000 !important; }
-  .site-header, .skip, .lu-back, .lu-tools, .lu-pool, .lu-save-state, .lu-noprint, .lu-hint, .lu-status, [data-print] { display: none !important; }
+  .site-header, .skip, .lu-back, .lu-tools, .lu-pool, .lu-save-state, .lu-noprint, .lu-hint, .lu-status, .lu-import, [data-print] { display: none !important; }
   .lu-print-title { display: block; margin: 0 0 0.5rem; }
   .lu-page { padding: 0; max-width: none; }
   .lu-board { grid-template-columns: repeat(6, 1fr) !important; gap: 4px; }
@@ -244,3 +244,80 @@
 @media print { .lu-post.lu-post-view { display: block !important; border: 0; padding: 0; } }
 .lu-post-view .lu-star-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.4rem; }
 .lu-post-view .lu-star-row > * { display: inline; margin: 0; }
+
+.lu-import {
+  margin: 0.75rem 0 1rem;
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  max-width: 40rem;
+}
+.lu-import > summary {
+  cursor: pointer;
+  font-weight: 700;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  list-style-position: outside;
+}
+.lu-import p { margin: 0.6rem 0; }
+.lu-file {
+  display: block;
+  margin: 0.6rem 0;
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+}
+.lu-file input[type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.lu-file .btn,
+.lu-import .btn {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.lu-import-paste {
+  display: grid;
+  gap: 0.3rem;
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+.lu-import-paste textarea {
+  font: inherit;
+  width: 100%;
+  min-height: 8rem;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--ice);
+  color: var(--ink);
+  resize: vertical;
+}
+.lu-preview-scroll {
+  overflow-x: auto;
+  margin: 0.75rem 0 0.4rem;
+  -webkit-overflow-scrolling: touch;
+}
+.lu-preview {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+.lu-preview th,
+.lu-preview td {
+  text-align: left;
+  padding: 0.45rem 0.5rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.lu-preview th { font-size: 0.82rem; color: var(--muted); font-weight: 700; }
+.lu-preview-skip td { color: var(--muted); }
+#lu-import-go { margin-top: 0.4rem; }

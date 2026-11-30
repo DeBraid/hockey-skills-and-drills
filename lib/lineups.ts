@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto"
 import { getPool } from "./db.js"
 import { isUuid } from "./plans.js"
+import { splitDisplayName } from "./roster-parse.js"
 import { resolveTeamScheduleUrl } from "./schedule.js"
 
 // Private team lineups. Callers must already know the viewer is a member of
@@ -18,8 +19,6 @@ const MAX_PER_SLOT = 30
 const MAX_LINEUPS = 300
 const MAX_PLAYERS = 60
 const TOKEN_RE = /^[A-Za-z0-9_-]{32,64}$/
-const NAME_RE = /^[\p{L}][\p{L} .'-]{0,23}$/u
-const INITIAL_RE = /^[A-Z]{0,2}$/
 const POSITION_RE = /^(F|D|G)$/
 
 export interface Team {
@@ -129,8 +128,10 @@ export async function listPlayers(teamId: string, includeInactive = false): Prom
 export async function addPlayer(teamId: string, input: unknown): Promise<Player> {
   const body = asObject(input, "Could not read that player.")
   const number = cleanNumber(body.number)
-  const firstName = cleanName(body.firstName)
-  const lastInitial = cleanInitial(body.lastInitial)
+  const split = splitDisplayName(body.firstName, body.lastInitial)
+  if (!split) throw new LineupInputError("Enter a first name (letters only, up to 24).")
+  const firstName = split.firstName
+  const lastInitial = split.lastInitial
   let position = cleanPosition(body.position)
   const goalie = body.goalie === true || position === "G"
   if (goalie) position = "G"
@@ -396,18 +397,6 @@ function cleanNumber(value: unknown): number {
   const number = typeof value === "number" ? value : Number(String(value ?? "").trim())
   if (!Number.isInteger(number) || number < 0 || number > 99) throw new LineupInputError("Use a jersey number from 0 to 99.")
   return number
-}
-
-function cleanName(value: unknown): string {
-  const name = typeof value === "string" ? value.trim().replace(/\s+/g, " ") : ""
-  if (!NAME_RE.test(name)) throw new LineupInputError("Enter a first name (letters only, up to 24).")
-  return name
-}
-
-function cleanInitial(value: unknown): string {
-  const initial = typeof value === "string" ? value.trim().replace(/\./g, "").toUpperCase() : ""
-  if (!INITIAL_RE.test(initial)) throw new LineupInputError("Last initial: one or two letters, no full last names.")
-  return initial
 }
 
 function cleanOptionalNumber(value: unknown): number | null {

@@ -1038,7 +1038,7 @@ PRIVACY_BODY = f"""  <main id="content" class="wrap-read legal-page">
       <li>The account link Google returns at sign-in, including its sign-in tokens. We do not use them to access anything else in your Google account.</li>
       <li>A session record and a secure sign-in cookie so you stay signed in, for up to 30 days.</li>
       <li>The practice plans you save: titles, drills, times, notes, an optional practice date, and an optional team. A plan with no team is visible only to you. A plan saved to a team is visible to the coaches on that team.</li>
-      <li>Teams you create or join: the team name, age group, season, and schedule link, plus the roster (first name, a one- or two-letter last initial, jersey numbers, and position). No full last names and no parent or guardian details. Rosters and lineups are visible only to coaches on that team. A lineup share link, if you turn one on, shows the players placed on that lineup to anyone with the link.</li>
+      <li>Teams you create or join: the team name, age group, season, and schedule link, plus the roster (first name, a one-letter last initial if you have it, jersey numbers, and position). No full last names and no parent or guardian details. Rosters and lineups are visible only to coaches on that team. A lineup share link, if you turn one on, shows the players placed on that lineup to anyone with the link.</li>
     </ul>
 
     <h2>Google user data</h2>

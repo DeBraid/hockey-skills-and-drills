@@ -173,7 +173,7 @@
         number: Number(form.get("number")),
         practiceNumber: practiceRaw === null || String(practiceRaw) === "" ? null : Number(practiceRaw),
         firstName: String(form.get("firstName") || ""),
-        lastInitial: String(form.get("lastInitial") || "").trim().replace(/\./g, "").slice(0, 2).toUpperCase(),
+        lastInitial: String(form.get("lastInitial") || "").trim().replace(/\./g, "").slice(0, 1).toUpperCase(),
         position: String(form.get("position") || ""),
         preferred: String(form.get("preferred") || ""),
         goalie: String(form.get("position") || "") === "G"
@@ -199,6 +199,83 @@
         .catch(function (error) { status(error.message, true); });
     });
   });
+
+  var importRoot = document.getElementById("lu-import");
+  var parseRoster = window.HsdRosterImport;
+  if (importRoot && parseRoster && parseRoster.parseRosterText) {
+    var fileEl = document.getElementById("lu-import-file");
+    var textEl = document.getElementById("lu-import-text");
+    var previewEl = document.getElementById("lu-import-preview");
+    var rowsEl = document.getElementById("lu-import-rows");
+    var countEl = document.getElementById("lu-import-count");
+    var goEl = document.getElementById("lu-import-go");
+    var rosterDataEl = document.getElementById("lu-roster-data");
+    var existing = [];
+    try { existing = JSON.parse((rosterDataEl && rosterDataEl.textContent) || "[]"); } catch (err) { existing = []; }
+    var existingKeys = {};
+    existing.forEach(function (player) {
+      existingKeys[String(player.firstName || "").trim().toLowerCase() + "|" + String(player.lastInitial || "").trim().toUpperCase()] = true;
+    });
+    var pending = [];
+
+    function cell(text) {
+      var td = document.createElement("td");
+      td.textContent = text == null || text === "" ? "—" : String(text);
+      return td;
+    }
+
+    function renderPreview(raw) {
+      var result = parseRoster.parseRosterText(raw || "");
+      pending = result.players || [];
+      rowsEl.textContent = "";
+      var already = 0;
+      pending.forEach(function (row) {
+        var tr = document.createElement("tr");
+        var key = String(row.firstName || "").trim().toLowerCase() + "|" + String(row.lastInitial || "").trim().toUpperCase();
+        if (existingKeys[key]) {
+          already += 1;
+          tr.className = "lu-preview-skip";
+        }
+        tr.appendChild(cell(row.firstName));
+        tr.appendChild(cell(row.lastInitial));
+        tr.appendChild(cell(row.number == null ? "" : row.number));
+        tr.appendChild(cell(row.position));
+        rowsEl.appendChild(tr);
+      });
+      var parts = [];
+      if (pending.length) parts.push(pending.length + (pending.length === 1 ? " player" : " players") + " ready");
+      if (already) parts.push(already + " already on roster will be skipped");
+      if (result.errors && result.errors.length) parts.push(result.errors.join(" "));
+      countEl.textContent = parts.join(". ");
+      previewEl.hidden = pending.length === 0 && !(result.errors && result.errors.length);
+      goEl.disabled = pending.length === 0;
+    }
+
+    fileEl.addEventListener("change", function () {
+      var file = fileEl.files && fileEl.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        textEl.value = String(reader.result || "");
+        renderPreview(textEl.value);
+      };
+      reader.readAsText(file);
+    });
+    textEl.addEventListener("input", function () { renderPreview(textEl.value); });
+    goEl.addEventListener("click", function () {
+      if (!pending.length) return;
+      goEl.disabled = true;
+      api("POST", API + "/roster/import", { players: pending })
+        .then(function (data) {
+          status(data.message || (parseRoster.importSummary && parseRoster.importSummary(data)) || "Roster updated.", false);
+          setTimeout(function () { location.reload(); }, 700);
+        })
+        .catch(function (error) {
+          goEl.disabled = false;
+          status(error.message, true);
+        });
+    });
+  }
 
   // ---------- editor ----------
   var dataEl = document.getElementById("lu-data");

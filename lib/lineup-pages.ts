@@ -128,13 +128,13 @@ export function renderRoster(team: Team, players: Player[], viewer: AccountUser,
     <header class="drill-head">
       <p class="kicker">Private · only this team's coaches</p>
       <h1>${esc(team.name)} roster</h1>
-      <p class="lede">First name and a one- or two-letter last initial. No full last names. Goalies stay in net and can only move to Out. Removing a player keeps them in lineups you already saved.</p>
+      <p class="lede">First name and a one-letter last initial, if you have it. No full last names. Goalies stay in net and can only move to Out. Removing a player keeps them in lineups you already saved.</p>
     </header>
     <form class="lu-add" id="lu-add" autocomplete="off">
       <label>Game number <input name="number" type="number" min="0" max="99" inputmode="numeric" required></label>
       <label>Practice number <input name="practiceNumber" type="number" min="0" max="99" inputmode="numeric"></label>
       <label>First name <input name="firstName" type="text" maxlength="24" required autocomplete="off"></label>
-      <label>Last initial <input name="lastInitial" type="text" maxlength="2" minlength="1" pattern="[A-Za-z]{1,2}" autocapitalize="characters" required autocomplete="off"></label>
+      <label>Last initial <input name="lastInitial" type="text" maxlength="1" pattern="[A-Za-z]?" autocapitalize="characters" autocomplete="off"></label>
       <label>Position <select name="position">
         <option value="F">Forward</option>
         <option value="D">Defense</option>
@@ -143,7 +143,31 @@ export function renderRoster(team: Team, players: Player[], viewer: AccountUser,
       <label>Preferred <input name="preferred" type="text" maxlength="8" placeholder="C/W" autocomplete="off"></label>
       <button class="btn primary" type="submit">Add player</button>
     </form>
+    <details class="lu-import" id="lu-import">
+      <summary>Import from CSV or paste a list</summary>
+      <p class="muted">Last names are shortened to one initial before saving — full names are never stored.</p>
+      <label class="lu-file">
+        <span class="btn">Choose a CSV or text file</span>
+        <input id="lu-import-file" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain">
+      </label>
+      <label class="lu-import-paste">Or paste a list
+        <textarea id="lu-import-text" rows="6" spellcheck="false" placeholder="12, SkaterA B, F&#10;GoalieB, 1, G&#10;PlayerOne"></textarea>
+      </label>
+      <div id="lu-import-preview" hidden>
+        <div class="lu-preview-scroll">
+          <table class="lu-preview">
+            <thead>
+              <tr><th scope="col">First name</th><th scope="col">Last initial</th><th scope="col">#</th><th scope="col">Pos</th></tr>
+            </thead>
+            <tbody id="lu-import-rows"></tbody>
+          </table>
+        </div>
+        <p class="muted" id="lu-import-count"></p>
+        <button class="btn primary" type="button" id="lu-import-go">Add to roster</button>
+      </div>
+    </details>
     <p class="lu-status" id="lu-status" role="status"></p>
+    <script type="application/json" id="lu-roster-data">${safeJson(players.map((p) => ({ firstName: p.firstName, lastInitial: p.lastInitial, number: p.number })))}</script>
     <ul class="lu-items">
 ${rows || `<li class="empty">No players yet. Add the first one.</li>`}
     </ul>
@@ -446,6 +470,7 @@ function shell(title: string, body: string, admin: boolean, team?: Team): string
     </div>
   </header>
 ${body}
+  <script src="/js/roster-import.js?v=${ASSET_VERSION}"></script>
   <script src="/js/lineups.js?v=${ASSET_VERSION}"></script>${
     admin ? `\n  <script src="/js/site.js?v=${ASSET_VERSION}"></script>` : ""
   }
