@@ -36,4 +36,5 @@ Open the Excalidraw file above in [Excalidraw](https://excalidraw.com) to change
 - [Breakout to 1-on-1](breakout-to-1-on-1.md)
 - [Breakout: D to the Wall](d-to-wall-breakout.md)
 - [Olympic Breakout to 2-on-1](olympic-breakout-pass.md)
+- [5-on-0 Breakout: Wing Switch](five-on-zero-breakout-wing-switch.md)
 

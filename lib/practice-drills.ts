@@ -330,5 +330,25 @@ export const PRACTICE_DRILLS: Record<string, PracticeDrill> = {
     "title": "2-D, 1-F Breakout Pass",
     "png": "/media/2d-1f-breakout-pass/2d-1f-breakout-pass.png",
     "alt": "Half-ice diagram of 2-D, 1-F Breakout Pass, in our defensive zone. D1 and D2 lines wait at the boards on the blue line, a forward line waits in the middle, and a coach with pucks stands at the blue line. The coach dumps the puck into the corner. D1 skates back to retrieve it, D2 drops to the far side of the net, and F curls into the middle. D1 takes the puck out and passes behind the net to D2, who makes a breakout pass to F. F carries out over the blue line."
+  },
+  "three-on-zero-breakout-weave": {
+    "title": "3-on-0 Breakout Weave to Entry",
+    "png": "/media/three-on-zero-breakout-weave/three-on-zero-breakout-weave.png",
+    "alt": "Full-ice diagram of 3-on-0 Breakout Weave to Entry, attacking left to right. A coach with pucks stands near the left goal line. Three forward lines wait in the left zone: F1 on the bottom wall, F2 in the middle, F3 on the top wall. The coach passes to F1, who bumps to F2 in the neutral zone; F2 kicks wide to F3 before the right blue line. F3 carries in and shoots, F1 drives the back post, and F2 trails the high slot. A goalie is in the right net."
+  },
+  "breakout-regroup-3-on-2": {
+    "title": "Breakout to Regroup 3-on-2",
+    "png": "/media/breakout-regroup-3-on-2/breakout-regroup-3-on-2.png",
+    "alt": "Full-ice diagram of Breakout to Regroup 3-on-2, attacking left to right. Our three forward lines and two D start in the left end, with two opponent D (red diamonds) holding the right blue line and a goalie in the right net. D1 passes to F1 on the wall. The three forwards break out, F1 turns back and passes to our D for a D-to-D regroup in the neutral zone, a D hits F2 in the middle, and F2 kicks wide to F3 for a 3-on-2 possession entry and a shot."
+  },
+  "three-on-two-two-pass-transition": {
+    "title": "3-on-2 Transition: Two-Pass Rule",
+    "png": "/media/three-on-two-two-pass-transition/three-on-two-two-pass-transition.png",
+    "alt": "Full-ice diagram of 3-on-2 Transition: Two-Pass Rule, attacking left to right. Our three forward lines and D1 start in the left end. One opponent forechecker (red diamond, O) pressures the exit, and two opponent D hold the right blue line, with a goalie in the right net. D1 passes to F1 on the wall. F1 hits F2 in the middle of the neutral zone, F2 kicks wide to F3 before the blue, and F3 enters and feeds the middle drive for a shot."
+  },
+  "five-on-zero-breakout-wing-switch": {
+    "title": "5-on-0 Breakout: Wing Switch",
+    "png": "/media/five-on-zero-breakout-wing-switch/five-on-zero-breakout-wing-switch.png",
+    "alt": "Full-ice diagram of 5-on-0 Breakout: Wing Switch, attacking left to right. D1 starts below the left goal line with pucks, D2 supports at the net front, and three forward lines wait in the left zone (F1 bottom wall, F2 middle, F3 top wall). D1 passes to F1 on the wall, F1 bumps to F2, F2 switches it to F3 before the right blue line, and F3 carries in and shoots. F1 drives the net, F2 trails the high slot, and D1 and D2 hold the blue line. A goalie is in the right net."
   }
 }

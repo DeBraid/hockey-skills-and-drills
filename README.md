@@ -542,6 +542,38 @@ A two-D, one-forward breakout. Two D lines start at the boards on the blue line,
 
 [Note](drills/2d-1f-breakout-pass.md) · [Drill page](drills/2d-1f-breakout-pass/) · [Animation](media/2d-1f-breakout-pass/2d-1f-breakout-pass-anim.html) · [PNG](media/2d-1f-breakout-pass/2d-1f-breakout-pass.png) · [Excalidraw](media/2d-1f-breakout-pass/2d-1f-breakout-pass.excalidraw)
 
+### [3-on-0 Breakout Weave to Entry](drills/three-on-zero-breakout-weave.md)
+
+A full-ice 3-on-0 to teach the exit-to-entry habit: one pass off the wall, two passes through the neutral zone, then a possession entry and a shot. The coach starts the puck from the defensive-zone goal line. F1 (strong-side wing) takes the exit pass, F2 slashes through the middle, and F3 stretches the far wing. F1 bumps to F2, F2 kicks wide to F3 before the offensive blue line, and F3 enters with the puck while F1 drives the net and F2 trails the high slot.
+
+**Tags:** `full-ice`, `breakout`, `passing`, `zone-entry`, `shooting`
+
+[Note](drills/three-on-zero-breakout-weave.md) · [Drill page](drills/three-on-zero-breakout-weave/) · [Animation](media/three-on-zero-breakout-weave/three-on-zero-breakout-weave-anim.html) · [PNG](media/three-on-zero-breakout-weave/three-on-zero-breakout-weave.png) · [Excalidraw](media/three-on-zero-breakout-weave/three-on-zero-breakout-weave.excalidraw)
+
+### [Breakout to Regroup 3-on-2](drills/breakout-regroup-3-on-2.md)
+
+A full-ice, game-like tactic with one puck: our three forwards and two D break out, turn back for a neutral-zone D-to-D regroup, then attack 3-on-2 against two opponent D holding the far blue line. D1 exits to F1 on the wall. At the far blue, F1 turns the puck back to our D. After the D-to-D, a D hits F2 slashing through the middle. F2 kicks wide to F3 for a possession entry, and the three forwards attack the two D for a shot.
+
+**Tags:** `full-ice`, `tactics`, `breakout`, `passing`, `zone-entry`, `shooting`
+
+[Note](drills/breakout-regroup-3-on-2.md) · [Drill page](drills/breakout-regroup-3-on-2/) · [Animation](media/breakout-regroup-3-on-2/breakout-regroup-3-on-2-anim.html) · [PNG](media/breakout-regroup-3-on-2/breakout-regroup-3-on-2.png) · [Excalidraw](media/breakout-regroup-3-on-2/breakout-regroup-3-on-2.excalidraw)
+
+### [3-on-2 Transition: Two-Pass Rule](drills/three-on-two-two-pass-transition.md)
+
+A full-ice 3-on-2 transition with one puck and a two-pass rule in the neutral zone. Our three forwards and D1 exit under pressure from one opponent forechecker, then attack two opponent D holding the far blue line. D1 makes a crisp exit pass to F1 on the wall. F1 hits F2 in the middle (pass one). F2 moves it wide to F3 before the offensive blue (pass two) while F2 drives the middle and F1 trails. F3 enters with possession, or feeds the middle drive / trailer, for a shot.
+
+**Tags:** `full-ice`, `tactics`, `breakout`, `passing`, `zone-entry`, `shooting`
+
+[Note](drills/three-on-two-two-pass-transition.md) · [Drill page](drills/three-on-two-two-pass-transition/) · [Animation](media/three-on-two-two-pass-transition/three-on-two-two-pass-transition-anim.html) · [PNG](media/three-on-two-two-pass-transition/three-on-two-two-pass-transition.png) · [Excalidraw](media/three-on-two-two-pass-transition/three-on-two-two-pass-transition.excalidraw)
+
+### [5-on-0 Breakout: Wing Switch](drills/five-on-zero-breakout-wing-switch.md)
+
+A full-ice 5-on-0 that puts the mandatory wing switch on the exit-to-entry. D1 retrieves below the goal line and hits F1 on the strong-side wall. F1 bumps to F2 (centre) slashing through the middle. F2 must switch it to F3 on the opposite wing before the offensive blue line. F3 carries in with possession, F1 drives the net, F2 stays in the high slot as the trailer, and F3 shoots. D1 and D2 follow up and hold the far blue line.
+
+**Tags:** `full-ice`, `breakout`, `passing`, `zone-entry`, `defence`, `shooting`
+
+[Note](drills/five-on-zero-breakout-wing-switch.md) · [Drill page](drills/five-on-zero-breakout-wing-switch/) · [Animation](media/five-on-zero-breakout-wing-switch/five-on-zero-breakout-wing-switch-anim.html) · [PNG](media/five-on-zero-breakout-wing-switch/five-on-zero-breakout-wing-switch.png) · [Excalidraw](media/five-on-zero-breakout-wing-switch/five-on-zero-breakout-wing-switch.excalidraw)
+
 
 ## Add a drill
 
