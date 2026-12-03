@@ -320,5 +320,10 @@ export const PRACTICE_DRILLS: Record<string, PracticeDrill> = {
     "title": "Zone Exit: Reverse to Partner",
     "png": "/media/zone-exit-reverse/zone-exit-reverse.png",
     "alt": "Half-ice practice diagram of Zone Exit: Reverse to Partner. A coach at the blue line dumps the puck into the strong-side corner. D1 retrieves it and banks the puck off the end boards behind the net to D2 in the far corner. D2 passes up the weak-side wall to the winger, who carries toward the blue line. The centre stays low and the strong-side winger stays on the wall. Waiting D and winger lines stand at the blue and along the walls. Pylons mark their pressure on the strong side."
+  },
+  "dump-fetch-back-post": {
+    "title": "Dump, Fetch & Back-Post Finish",
+    "png": "/media/dump-fetch-back-post/dump-fetch-back-post.png",
+    "alt": "Half-ice diagram of Dump, Fetch and Back-Post Finish. An F1 line with pucks waits at the red line by the bottom boards and an F2 line waits at the red line by the top boards. F1 carries over the blue line and dumps the puck into the far corner. F2 skates hard to fetch it while F1 drives to the back post. F2 passes from below the goal line across to the back post, and F1 shoots it in."
   }
 }

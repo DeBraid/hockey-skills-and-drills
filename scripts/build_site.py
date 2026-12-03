@@ -1270,7 +1270,7 @@ def check_output(drills: list[dict]) -> None:
         canonical = f'{SITE_ORIGIN}/drills/{tactic_slug}/'
         if f'rel="canonical" href="{canonical}"' not in page:
             raise SystemExit(f"{page_path.relative_to(ROOT)} is missing the canonical link")
-        if f'href="../../../../drills/{parent_slug}/">{parent["title"]}</a>' not in page:
+        if f'href="../../../../drills/{parent_slug}/">{esc(parent["title"])}</a>' not in page:
             raise SystemExit(f"{page_path.relative_to(ROOT)} is missing the parent breadcrumb")
         if f"Tactic: {tactic['title']}" not in page:
             raise SystemExit(f"{page_path.relative_to(ROOT)} is missing the tactic breadcrumb")
