@@ -339,7 +339,7 @@ export const PRACTICE_DRILLS: Record<string, PracticeDrill> = {
   "breakout-regroup-3-on-2": {
     "title": "Breakout to Regroup 3-on-2",
     "png": "/media/breakout-regroup-3-on-2/breakout-regroup-3-on-2.png",
-    "alt": "Full-ice diagram of Breakout to Regroup 3-on-2, attacking left to right. Our three forward lines and two D start in the left end, with two opponent D (red diamonds) holding the right blue line and a goalie in the right net. D1 passes to F1 on the wall and the forwards move up toward our blue line. Near that blue line, still in the defensive zone, F1 turns back and our D make a D-to-D pass. A D then hits F2 in the middle, F2 kicks wide to F3, and the forwards enter 3-on-2 for a shot."
+    "alt": "Full-ice diagram of Breakout to Regroup 3-on-2, attacking left to right. Our three forward lines and two D start in the left end, with two opponent D (red diamonds) pressing the neutral-zone dots just outside the right blue line and a goalie in the right net. D1 passes to F1 on the wall and the forwards move up toward our blue line. Near that blue line, still in the defensive zone, F1 turns back and our D make a D-to-D pass. A D then hits F2 in the middle, F2 kicks wide to F3, and the forwards enter 3-on-2 for a shot."
   },
   "three-on-two-two-pass-transition": {
     "title": "3-on-2 Transition: Two-Pass Rule",
