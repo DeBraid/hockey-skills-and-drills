@@ -526,6 +526,14 @@ Same setup as skating it out the weak side: D1 has the puck in our corner, and r
 
 [Note](drills/zone-exit-reverse.md) · [Drill page](drills/zone-exit-reverse/) · [Animation](media/zone-exit-reverse/zone-exit-reverse-anim.html) · [PNG](media/zone-exit-reverse/zone-exit-reverse.png) · [Excalidraw](media/zone-exit-reverse/zone-exit-reverse.excalidraw)
 
+### [Dump, Fetch & Back-Post Finish](drills/dump-fetch-back-post.md)
+
+A two-player building block for dump and chase. F1 carries over the blue line and dumps the puck into the far, weak-side corner. F2 races in to fetch it while F1 drives to the back post. F2 sends a pass from below the goal line across to the back post, and F1 buries it. Then they switch lines.
+
+**Tags:** `half-ice`, `zone-entry`, `passing`, `shooting`
+
+[Note](drills/dump-fetch-back-post.md) · [Drill page](drills/dump-fetch-back-post/) · [Animation](media/dump-fetch-back-post/dump-fetch-back-post-anim.html) · [PNG](media/dump-fetch-back-post/dump-fetch-back-post.png) · [Excalidraw](media/dump-fetch-back-post/dump-fetch-back-post.excalidraw)
+
 
 ## Add a drill
 

@@ -1861,7 +1861,7 @@
         "F2 and F3 both go hard to the corner to retrieve the puck. F1 skates to the back post. The attacking D stay back near their own blue line.",
         "F2, first to the puck, fires a hard pass from the corner to F1 at the back post. F1 taps it in."
       ],
-      "related": ["wide-entry-drive-net", "zone-entry-delay", "two-v-two-hard-rim"]
+      "related": ["wide-entry-drive-net", "zone-entry-delay", "two-v-two-hard-rim", "dump-fetch-back-post"]
     },
     {
       "slug": "zone-exit-skate-weak-side",
@@ -1952,6 +1952,33 @@
         "D2 passes up the weak-side wall to the winger, who shows a target and carries toward the blue line."
       ],
       "related": ["zone-exit-skate-weak-side", "d-to-wall-breakout", "controlled-skating-breakout"]
+    },
+    {
+      "slug": "dump-fetch-back-post",
+      "added": "2026-12-02",
+      "title": "Dump, Fetch & Back-Post Finish",
+      "skillGroup": "Entry",
+      "subtitle": "F1 carries and dumps to the far corner. F2 fetches and feeds the back post, where F1 buries it.",
+      "blurb": "A two-player building block for dump and chase. F1 carries over the blue line and dumps the puck into the far, weak-side corner. F2 races in to fetch it while F1 drives to the back post. F2 sends a pass from below the goal line across to the back post, and F1 buries it. Then they switch lines.",
+      "diagramAlt": "Half-ice diagram of Dump, Fetch and Back-Post Finish. An F1 line with pucks waits at the red line by the bottom boards and an F2 line waits at the red line by the top boards. F1 carries over the blue line and dumps the puck into the far corner. F2 skates hard to fetch it while F1 drives to the back post. F2 passes from below the goal line across to the back post, and F1 shoots it in.",
+      "tags": ["half-ice", "zone-entry", "passing", "shooting"],
+      "coachingPoints": [
+        "F1: dump it to the far corner, then don't watch the puck — drive the back post.",
+        "Chip the dump so the puck dies in the corner, not around the boards.",
+        "F2: skate hard to the puck, get your head up, and find F1 at the back post.",
+        "F1: stick on the ice at the far post, then bury the pass.",
+        "Switch lines after each rep so everyone plays both roles."
+      ],
+      "steps": [
+        "F1 starts at the red line on one wing with pucks. F2 starts at the red line on the other wing. A goalie in net.",
+        "F1 carries over the blue line and dumps the puck into the far corner.",
+        "F2 races in to fetch it. F1 drives to the back post.",
+        "F2 passes from below the goal line across to the back post.",
+        "F1 buries it, then they switch lines."
+      ],
+      "related": ["dump-and-chase", "wide-entry-drive-net", "two-on-zero-wide-and-middle"],
+      "builds_toward": ["dump-and-chase"],
+      "excalidrawUrl": null
     }
   ]
 }
