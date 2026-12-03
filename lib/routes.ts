@@ -45,6 +45,12 @@ export async function handlePlansCollection(request: Request): Promise<Response>
   }
 }
 
+// /api/plans and /api/plans/:id are one function. The :id rewrite arrives as ?__plan=.
+export async function handlePlans(request: Request): Promise<Response> {
+  if (planId(request)) return handlePlanItem(request)
+  return handlePlansCollection(request)
+}
+
 export async function handlePlanItem(request: Request): Promise<Response> {
   const user = await requireUser(request)
   if (!user) return json({ error: "Sign in required." }, 401)

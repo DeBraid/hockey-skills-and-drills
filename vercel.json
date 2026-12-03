@@ -26,11 +26,11 @@
     },
     {
       "source": "/api/plans/:id/",
-      "destination": "/api/plans/item?__plan=:id"
+      "destination": "/api/plans?__plan=:id"
     },
     {
       "source": "/api/plans/:id",
-      "destination": "/api/plans/item?__plan=:id"
+      "destination": "/api/plans?__plan=:id"
     },
     {
       "source": "/api/plans/",
@@ -39,6 +39,14 @@
     {
       "source": "/api/health/",
       "destination": "/api/health"
+    },
+    {
+      "source": "/api/dev/magic-link/",
+      "destination": "/api/health?__dev=magic-link"
+    },
+    {
+      "source": "/api/dev/magic-link",
+      "destination": "/api/health?__dev=magic-link"
     },
     {
       "source": "/api/account/",

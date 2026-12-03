@@ -14,6 +14,19 @@ const { ResourceLoader } = require("jsdom") as {
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 
+// Vercel turns each supported file under api/ into one serverless function.
+// Underscore-prefixed paths are ignored, matching the platform rule.
+function apiFunctionFiles(dir = path.join(root, "api"), prefix = ""): string[] {
+  const files: string[] = []
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name.startsWith("_") || entry.name.startsWith(".")) continue
+    const rel = prefix ? `${prefix}/${entry.name}` : entry.name
+    if (entry.isDirectory()) files.push(...apiFunctionFiles(path.join(dir, entry.name), rel))
+    else if (/\.(ts|js|mjs)$/.test(entry.name) && !entry.name.endsWith(".d.ts")) files.push(rel)
+  }
+  return files
+}
+
 function ensureDatabase(): void {
   if (process.env.DATABASE_URL) return
   const role = execSync(`sudo -u postgres psql -tAc "SELECT 1 FROM pg_roles WHERE rolname='ubuntu'"`, {
@@ -423,7 +436,9 @@ async function main(): Promise<void> {
   const { closePool, getPool } = await import("../lib/db.js")
   const { resolvePublicUrl, routedUrl } = await import("../lib/base-path.js")
   const { accountsReady, devMagicLinkEnabled, handleAuth, safeRedirectTarget } = await import("../lib/auth.js")
-  const { handleAccount, handleEvent, handleHealth, handleMagicLink, handlePlanItem, handlePlansCollection } = await import("../lib/routes.js")
+  const { handleAccount, handleEvent } = await import("../lib/routes.js")
+  const healthHandler = (await import("../api/health.js")).default
+  const plansHandler = (await import("../api/plans.js")).default
   const { handleAdmin } = await import("../lib/admin.js")
   const { handleFeedback } = await import("../lib/feedback.js")
   const { blockedStaticPath } = await import("../lib/static-guard.js")
@@ -470,10 +485,23 @@ async function main(): Promise<void> {
   assert.equal(vercelConfig.redirects[1].permanent, true)
   assert.equal(vercelConfig.rewrites[0].source, "/api/auth/:path*/")
   assert.equal(vercelConfig.rewrites[1].destination, "/api/auth/handler?__auth=:path*")
-  assert.ok(vercelConfig.rewrites.some((rule) => rule.destination === "/api/plans/item?__plan=:id"))
-  assert.ok(vercelConfig.rewrites.some((rule) => rule.source === "/api/plans/:id/"))
+  assert.ok(vercelConfig.rewrites.some((rule) => rule.source === "/api/plans/:id/" && rule.destination === "/api/plans?__plan=:id"))
+  assert.ok(vercelConfig.rewrites.some((rule) => rule.source === "/api/plans/:id" && rule.destination === "/api/plans?__plan=:id"))
+  assert.equal(vercelConfig.rewrites.some((rule) => rule.destination.includes("/api/plans/item")), false)
   assert.ok(vercelConfig.rewrites.some((rule) => rule.source === "/api/health/"))
+  assert.ok(vercelConfig.rewrites.some((rule) => rule.source === "/api/dev/magic-link" && rule.destination === "/api/health?__dev=magic-link"))
+  assert.ok(vercelConfig.rewrites.some((rule) => rule.source === "/api/dev/magic-link/" && rule.destination === "/api/health?__dev=magic-link"))
   assert.ok(vercelConfig.rewrites.some((rule) => rule.source === "/api/account/" && rule.destination === "/api/account"))
+  assert.deepEqual(apiFunctionFiles().sort(), [
+    "account.ts",
+    "admin.ts",
+    "auth/handler.ts",
+    "event.ts",
+    "feedback.ts",
+    "health.ts",
+    "lineups.ts",
+    "plans.ts",
+  ])
   assert.equal(vercelConfig.outputDirectory, "public")
   const headerGroups = vercelConfig.headers || []
   const allHeaders = headerGroups.flatMap((group) => group.headers)
@@ -525,7 +553,7 @@ async function main(): Promise<void> {
   assert.equal(hintedCallback.searchParams.get("code"), "abc")
   assert.equal(hintedCallback.searchParams.get("state"), "xyz")
   const hintedPlan = routedUrl(
-    new Request("https://hockey.derekbraid.com/api/plans/item?__plan=123e4567-e89b-42d3-a456-426614174000")
+    new Request("https://hockey.derekbraid.com/api/plans?__plan=123e4567-e89b-42d3-a456-426614174000")
   )
   assert.equal(hintedPlan.pathname, "/api/plans/123e4567-e89b-42d3-a456-426614174000")
   assert.equal(hintedPlan.searchParams.get("__plan"), null)
@@ -561,11 +589,14 @@ async function main(): Promise<void> {
     const url = new URL(request.url)
     let response: Response
     const pathname = url.pathname
-    if (pathname === "/api/health") response = handleHealth()
-    else if (pathname === "/api/dev/magic-link") response = handleMagicLink()
-    else if (pathname === "/api/plans") response = await handlePlansCollection(request)
+    if (pathname === "/api/health") response = healthHandler.fetch(request)
+    else if (pathname === "/api/dev/magic-link") {
+      const rewritten = new URL(request.url)
+      rewritten.pathname = "/api/health"
+      rewritten.searchParams.set("__dev", "magic-link")
+      response = healthHandler.fetch(new Request(rewritten, request))
+    } else if (pathname === "/api/plans" || pathname.startsWith("/api/plans/")) response = await plansHandler.fetch(request)
     else if (pathname === "/api/account") response = await handleAccount(request)
-    else if (pathname.startsWith("/api/plans/")) response = await handlePlanItem(request)
     else if (pathname.startsWith("/api/auth/")) response = await handleAuth(request)
     else if (pathname === "/api/event") response = await handleEvent(request)
     else if (pathname === "/api/feedback") response = await handleFeedback(request)
@@ -641,7 +672,7 @@ async function main(): Promise<void> {
     assert.equal(listed.data.plans[0].drillCount, 2)
     assert.equal(listed.data.plans[0].totalMinutes, 15)
 
-    const viaItem = await api(origin, coachA, "GET", `/api/plans/item?__plan=${planId}`)
+    const viaItem = await api(origin, coachA, "GET", `/api/plans?__plan=${planId}`)
     assert.equal(viaItem.status, 200)
     assert.equal(viaItem.data.plan.title, "Tuesday practice")
 
