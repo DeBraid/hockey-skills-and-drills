@@ -36,10 +36,12 @@ Open the Excalidraw file above in [Excalidraw](https://excalidraw.com) to change
 - [Zone Exits: Bounce Pass](zone-exit-bounce-pass.md)
 - [Breakout: D to the Wall](d-to-wall-breakout.md)
 - [Controlled-Skating Breakout](controlled-skating-breakout.md)
+- [2-D, 1-F Breakout Pass](2d-1f-breakout-pass.md)
 
 ## Same series
 
 - [Zone Exit: Skate the Weak Side](zone-exit-skate-weak-side.md)
 - [Breakout: D to the Wall](d-to-wall-breakout.md)
 - [Controlled-Skating Breakout](controlled-skating-breakout.md)
+- [2-D, 1-F Breakout Pass](2d-1f-breakout-pass.md)
 

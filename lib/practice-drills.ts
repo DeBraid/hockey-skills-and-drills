@@ -325,5 +325,10 @@ export const PRACTICE_DRILLS: Record<string, PracticeDrill> = {
     "title": "Dump, Fetch & Back-Post Finish",
     "png": "/media/dump-fetch-back-post/dump-fetch-back-post.png",
     "alt": "Half-ice diagram of Dump, Fetch and Back-Post Finish. An F1 line with pucks waits at the red line by the bottom boards and an F2 line waits at the red line by the top boards. F1 carries over the blue line and dumps the puck into the far corner. F2 skates hard to fetch it while F1 drives to the back post. F2 passes from below the goal line across to the back post, and F1 shoots it in."
+  },
+  "2d-1f-breakout-pass": {
+    "title": "2-D, 1-F Breakout Pass",
+    "png": "/media/2d-1f-breakout-pass/2d-1f-breakout-pass.png",
+    "alt": "Half-ice diagram of 2-D, 1-F Breakout Pass, in our defensive zone. D1 and D2 lines wait at the boards on the blue line, a forward line waits in the middle, and a coach with pucks stands at the blue line. The coach dumps the puck into the corner. D1 skates back to retrieve it, D2 drops to the far side of the net, and F curls into the middle. D1 takes the puck out and passes behind the net to D2, who makes a breakout pass to F. F carries out over the blue line."
   }
 }

@@ -36,10 +36,12 @@ Open the Excalidraw file above in [Excalidraw](https://excalidraw.com) to change
 - [Olympic Breakout to 2-on-1](olympic-breakout-pass.md)
 - [Breakout: D to the Wall](d-to-wall-breakout.md)
 - [Controlled-Skating Breakout](controlled-skating-breakout.md)
+- [2-D, 1-F Breakout Pass](2d-1f-breakout-pass.md)
 
 ## Same series
 
 - [Zone Exit: Reverse to Partner](zone-exit-reverse.md)
 - [Breakout: D to the Wall](d-to-wall-breakout.md)
 - [Controlled-Skating Breakout](controlled-skating-breakout.md)
+- [2-D, 1-F Breakout Pass](2d-1f-breakout-pass.md)
 
