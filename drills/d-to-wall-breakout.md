@@ -34,6 +34,7 @@ Open the Excalidraw file above in [Excalidraw](https://excalidraw.com) to change
 
 - [Zone Exit: Skate the Weak Side](zone-exit-skate-weak-side.md)
 - [Zone Exit: Reverse to Partner](zone-exit-reverse.md)
+- [Breakout to Regroup 3-on-2](breakout-regroup-3-on-2.md)
 
 ## Related drills
 

@@ -815,7 +815,7 @@
         "zone-exit-bounce-pass",
         "2d-1f-breakout-pass"
       ],
-      "builds_toward": ["zone-exit-skate-weak-side", "zone-exit-reverse"],
+      "builds_toward": ["zone-exit-skate-weak-side", "zone-exit-reverse", "breakout-regroup-3-on-2"],
       "excalidrawUrl": null
     },
     {
@@ -1524,7 +1524,8 @@
         "d-to-wall-breakout",
         "two-line-2-on-0-flow",
         "three-on-two-rush"
-      ]
+      ],
+      "builds_toward": ["breakout-regroup-3-on-2"]
     },
     {
       "slug": "three-on-two-rush",
@@ -1559,7 +1560,8 @@
         "triangle-passing-on-the-move",
         "olympic-breakout-pass",
         "backcheck-2on1-to-2on2"
-      ]
+      ],
+      "builds_toward": ["breakout-regroup-3-on-2"]
     },
     {
       "slug": "backcheck-2on1-to-2on2",
@@ -1736,7 +1738,8 @@
       "related": [
         "breakout-to-1-on-1",
         "d-to-wall-breakout",
-        "olympic-breakout-pass"
+        "olympic-breakout-pass",
+        "five-on-zero-breakout-wing-switch"
       ]
     },
     {
@@ -2008,6 +2011,115 @@
       "related": ["d-to-wall-breakout", "controlled-skating-breakout", "zone-exit-reverse", "zone-exit-skate-weak-side"],
       "builds_toward": ["zone-exit-reverse", "zone-exit-skate-weak-side"],
       "excalidrawUrl": null
+    },
+    {
+      "slug": "three-on-zero-breakout-weave",
+      "added": "2026-12-03",
+      "title": "3-on-0 Breakout Weave to Entry",
+      "skillGroup": "Breakout",
+      "subtitle": "Exit to the wall, two passes through the neutral zone, then enter with possession and shoot.",
+      "blurb": "A full-ice 3-on-0 to teach the exit-to-entry habit: one pass off the wall, two passes through the neutral zone, then a possession entry and a shot. The coach starts the puck from the defensive-zone goal line. F1 (strong-side wing) takes the exit pass, F2 slashes through the middle, and F3 stretches the far wing. F1 bumps to F2, F2 kicks wide to F3 before the offensive blue line, and F3 enters with the puck while F1 drives the net and F2 trails the high slot.",
+      "diagramAlt": "Full-ice diagram of 3-on-0 Breakout Weave to Entry, attacking left to right. A coach with pucks stands near the left goal line. Three forward lines wait in the left zone: F1 on the bottom wall, F2 in the middle, F3 on the top wall. The coach passes to F1, who bumps to F2 in the neutral zone; F2 kicks wide to F3 before the right blue line. F3 carries in and shoots, F1 drives the back post, and F2 trails the high slot. A goalie is in the right net.",
+      "tags": ["full-ice", "breakout", "passing", "zone-entry", "shooting"],
+      "coachingPoints": [
+        "Two passes through the neutral zone before you enter. Don't just carry it in.",
+        "F1: take the exit pass on the wall, then bump it to F2 in stride.",
+        "F2: slash through the middle with speed and kick it wide before the blue.",
+        "F3: stretch the far wing, catch it in stride, and enter with possession.",
+        "F1 drives the net / back post. F2 trails the high slot."
+      ],
+      "steps": [
+        "Coach has pucks near the left goal line. Three forward lines start in the left zone: F1 on the strong-side wall, F2 in the middle, F3 on the far wing. A goalie is in the far net.",
+        "Coach sends an exit pass to F1 on the wall. F2 slashes through the middle. F3 stretches the far wing.",
+        "F1 bumps the puck to F2 in the neutral zone. F1 and F2 can weave or stay in their lanes.",
+        "F2 kicks it wide to F3 before the offensive blue line (two passes through the neutral zone).",
+        "F3 enters with possession and shoots, or feeds. F1 drives the net / back post. F2 trails the high slot. Everyone joins the back of their line."
+      ],
+      "related": ["breakout-regroup-3-on-2", "three-on-two-two-pass-transition", "d-to-wall-breakout", "three-on-two-rush"],
+      "builds_toward": ["breakout-regroup-3-on-2", "three-on-two-two-pass-transition"],
+      "excalidrawUrl": null
+    },
+    {
+      "slug": "breakout-regroup-3-on-2",
+      "added": "2026-12-03",
+      "title": "Breakout to Regroup 3-on-2",
+      "skillGroup": "Breakout",
+      "subtitle": "Break out, turn back for a D-to-D regroup, then a 3-on-2 possession entry.",
+      "blurb": "A full-ice, game-like tactic with one puck: our three forwards and two D break out, turn back for a neutral-zone D-to-D regroup, then attack 3-on-2 against two opponent D holding the far blue line. D1 exits to F1 on the wall. At the far blue, F1 turns the puck back to our D. After the D-to-D, a D hits F2 slashing through the middle. F2 kicks wide to F3 for a possession entry, and the three forwards attack the two D for a shot.",
+      "diagramAlt": "Full-ice diagram of Breakout to Regroup 3-on-2, attacking left to right. Our three forward lines and two D start in the left end, with two opponent D (red diamonds) holding the right blue line and a goalie in the right net. D1 passes to F1 on the wall. The three forwards break out, F1 turns back and passes to our D for a D-to-D regroup in the neutral zone, a D hits F2 in the middle, and F2 kicks wide to F3 for a 3-on-2 possession entry and a shot.",
+      "tags": ["full-ice", "tactics", "breakout", "passing", "zone-entry", "shooting"],
+      "coachingPoints": [
+        "One puck. Play it like a game: break out, regroup, then attack.",
+        "F1: when you get to the far blue, turn back and give the puck to our D.",
+        "D: make the D-to-D, then hit F2 coming through the middle with speed.",
+        "F2: kick it wide to F3 before the blue. Don't force a carry through the middle.",
+        "F1 and F3 fill both wings. Attack the 3-on-2 with possession and get a shot."
+      ],
+      "steps": [
+        "Our three forwards and two D start in the left end. Two opponent D hold the far blue line. A goalie is in the far net. One puck.",
+        "D1 sends an exit pass to F1 on the wall. F1, F2, and F3 break out into the neutral zone together.",
+        "At the far blue line, F1 turns back and passes to our D for a neutral-zone D-to-D regroup.",
+        "A D hits F2 slashing back through the middle with speed. F1 and F3 fill both wings. F2 kicks it wide to F3.",
+        "The three forwards enter 3-on-2 with possession against the two opponent D. F3 shoots. Forwards join the back of their lines."
+      ],
+      "related": ["nz-regroup-d-to-d", "three-on-two-rush", "d-to-wall-breakout", "three-on-zero-breakout-weave", "three-on-two-two-pass-transition"],
+      "builds_toward": [],
+      "excalidrawUrl": null
+    },
+    {
+      "slug": "three-on-two-two-pass-transition",
+      "added": "2026-12-03",
+      "title": "3-on-2 Transition: Two-Pass Rule",
+      "skillGroup": "Breakout",
+      "subtitle": "Exit under pressure, two passes through the neutral zone, then a possession entry.",
+      "blurb": "A full-ice 3-on-2 transition with one puck and a two-pass rule in the neutral zone. Our three forwards and D1 exit under pressure from one opponent forechecker, then attack two opponent D holding the far blue line. D1 makes a crisp exit pass to F1 on the wall. F1 hits F2 in the middle (pass one). F2 moves it wide to F3 before the offensive blue (pass two) while F2 drives the middle and F1 trails. F3 enters with possession, or feeds the middle drive / trailer, for a shot.",
+      "diagramAlt": "Full-ice diagram of 3-on-2 Transition: Two-Pass Rule, attacking left to right. Our three forward lines and D1 start in the left end. One opponent forechecker (red diamond, O) pressures the exit, and two opponent D hold the right blue line, with a goalie in the right net. D1 passes to F1 on the wall. F1 hits F2 in the middle of the neutral zone, F2 kicks wide to F3 before the blue, and F3 enters and feeds the middle drive for a shot.",
+      "tags": ["full-ice", "tactics", "breakout", "passing", "zone-entry", "shooting"],
+      "coachingPoints": [
+        "One puck. Two passes through the neutral zone before you enter.",
+        "D1: make a crisp exit pass to F1 on the wall under pressure. Don't eat it.",
+        "F1: move it to F2 in the middle, past the forechecker. That's pass one.",
+        "F2: kick it wide to F3 before the blue (pass two), then drive the middle lane.",
+        "F3 can shoot, drop to the trailer, or hit the middle drive. Get a shot on net."
+      ],
+      "steps": [
+        "Our three forwards and D1 start in the left end. One opponent forechecker pressures the exit. Two opponent D hold the far blue line. A goalie is in the far net. One puck.",
+        "D1 makes a crisp exit pass to F1 on the wall under pressure. F2 supports in the middle. F3 stretches the far side.",
+        "Neutral-zone pass 1: F1 hits F2 in the middle, past the forechecker.",
+        "Neutral-zone pass 2: F2 moves it wide to F3 before the offensive blue line. F2 drives the middle. F1 trails.",
+        "F3 enters with possession, or drops to the trailer / hits the middle drive, and a shot goes on net against the two D. Forwards join the back of their lines."
+      ],
+      "related": ["three-on-zero-breakout-weave", "breakout-regroup-3-on-2", "three-on-two-rush"],
+      "builds_toward": [],
+      "excalidrawUrl": null
+    },
+    {
+      "slug": "five-on-zero-breakout-wing-switch",
+      "added": "2026-12-03",
+      "title": "5-on-0 Breakout: Wing Switch",
+      "skillGroup": "Breakout",
+      "subtitle": "D to the wall, bump to the centre, switch it to the far wing, then enter and shoot.",
+      "blurb": "A full-ice 5-on-0 that puts the mandatory wing switch on the exit-to-entry. D1 retrieves below the goal line and hits F1 on the strong-side wall. F1 bumps to F2 (centre) slashing through the middle. F2 must switch it to F3 on the opposite wing before the offensive blue line. F3 carries in with possession, F1 drives the net, F2 stays in the high slot as the trailer, and F3 shoots. D1 and D2 follow up and hold the far blue line.",
+      "diagramAlt": "Full-ice diagram of 5-on-0 Breakout: Wing Switch, attacking left to right. D1 starts below the left goal line with pucks, D2 supports at the net front, and three forward lines wait in the left zone (F1 bottom wall, F2 middle, F3 top wall). D1 passes to F1 on the wall, F1 bumps to F2, F2 switches it to F3 before the right blue line, and F3 carries in and shoots. F1 drives the net, F2 trails the high slot, and D1 and D2 hold the blue line. A goalie is in the right net.",
+      "tags": ["full-ice", "breakout", "passing", "zone-entry", "defence", "shooting"],
+      "coachingPoints": [
+        "Mandatory wing switch: F2 has to get it to the opposite wing before the blue.",
+        "D1: retrieve below the goal line and hit F1 on the strong-side wall. D2 support the net front, then both D follow up.",
+        "F1: bump it to F2 slashing through the middle, then drive the net.",
+        "F2: catch it in stride, switch it to F3, and trail the high slot.",
+        "D1 and D2 hold the far blue line after the entry."
+      ],
+      "steps": [
+        "D1 starts below the left goal line with pucks. D2 supports at the net front. Three forward lines wait in the left zone: F1 on the strong-side wall, F2 in the middle, F3 on the far wing. A goalie is in the far net.",
+        "D1 retrieves and passes to F1 on the strong-side wall. D2 supports at the net front.",
+        "F1 bumps to F2 slashing through the middle. D1 and D2 follow up the ice.",
+        "Mandatory wing switch: F2 hits F3 on the opposite wing before the offensive blue line.",
+        "F3 carries into the zone with possession and shoots. F1 drives the net. F2 stays in the high slot / trailer. D1 and D2 hold the blue line. Forwards join the back of their lines."
+      ],
+      "related": ["full-ice-5-on-0-breakout", "breakout-regroup-3-on-2", "three-on-two-two-pass-transition"],
+      "builds_toward": ["breakout-regroup-3-on-2", "three-on-two-two-pass-transition"],
+      "excalidrawUrl": null
     }
+
   ]
 }
