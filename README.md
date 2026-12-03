@@ -552,7 +552,7 @@ A full-ice 3-on-0 to teach the exit-to-entry habit: one pass off the wall, two p
 
 ### [Breakout to Regroup 3-on-2](drills/breakout-regroup-3-on-2.md)
 
-A full-ice, game-like tactic with one puck: our three forwards and two D break out, turn back for a neutral-zone D-to-D regroup, then attack 3-on-2 against two opponent D holding the far blue line. D1 exits to F1 on the wall. At the far blue, F1 turns the puck back to our D. After the D-to-D, a D hits F2 slashing through the middle. F2 kicks wide to F3 for a possession entry, and the three forwards attack the two D for a shot.
+A full-ice, game-like tactic with one puck. Our three forwards and two D break out in the defensive zone. The D-to-D happens up in our end, near the blue line, and then the forwards make a 3-on-2 possession entry against two opponent D who start on the dots just outside their blue, then gap back as the forwards attack. D1 exits to F1 on the wall. F1 skates toward our blue and turns the puck back to the D. The D-to-D stays in our zone, just inside the blue. A D hits F2 through the middle, F2 kicks wide to F3 before the far blue, and the three forwards enter and shoot.
 
 **Tags:** `full-ice`, `tactics`, `breakout`, `passing`, `zone-entry`, `shooting`
 
