@@ -309,7 +309,7 @@ export const PRACTICE_DRILLS: Record<string, PracticeDrill> = {
   "dump-and-chase": {
     "title": "Dump and Chase",
     "png": "/media/dump-and-chase/dump-and-chase.png",
-    "alt": "Full-ice practice diagram of Dump and Chase. Three forward lines stand in the neutral zone: F1 on the strong-side wall, F3 in the middle, and F2 on the far wall. A coach near centre ice dumps the puck into the far, weak-side corner. Three pylons and a passive defender mark a swarm on the strong side of the offensive blue line. F2 and F3 chase the puck into the far corner, F1 drives to the back post, and F2's pass is tapped in."
+    "alt": "Full-ice practice diagram of Dump and Chase. Three forward lines stand in the neutral zone: F1 on the strong-side wall, F3 in the middle, and F2 on the far wall. A coach near centre ice dumps the puck into the far, weak-side corner. Three pylons mark a swarm on the strong side of the offensive blue line. The defending D is on the weak side, a step ahead of F2, and races F2 and F3 into the corner. They battle for the puck, F1 drives to the back post, and F2's pass is tapped in."
   },
   "zone-exit-skate-weak-side": {
     "title": "Zone Exit: Skate the Weak Side",

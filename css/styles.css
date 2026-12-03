@@ -482,7 +482,8 @@ main {
   display: block;
   position: relative;
   aspect-ratio: 4 / 3;
-  background: var(--ice);
+  background: #ffffff;
+  color-scheme: only light;
 }
 
 .card-media img {
@@ -638,6 +639,7 @@ main {
   margin: 0 auto;
   max-width: 100%;
   background: #ffffff;
+  color-scheme: only light;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   overflow: hidden;
@@ -649,6 +651,7 @@ main {
   height: calc((100cqi - 12px) * var(--anim-h) / var(--anim-w) + var(--chrome) + var(--legend));
   border: 0;
   background: #ffffff;
+  color-scheme: only light;
   overflow: hidden;
 }
 
@@ -754,6 +757,8 @@ main {
   height: auto;
   margin: 0 auto;
   background: #ffffff;
+  color-scheme: only light;
+  filter: none;
 }
 
 .diagram figcaption {
@@ -1438,7 +1443,8 @@ main {
   display: block;
   min-width: 0;
   padding: 0.35rem;
-  background: var(--ice);
+  background: #ffffff;
+  color-scheme: only light;
   border-radius: 12px;
 }
 
@@ -1720,6 +1726,7 @@ main.practice-page {
   position: relative;
   min-width: 0;
   background: #fff;
+  color-scheme: only light;
   border: 1px solid var(--line);
   border-radius: 12px;
   overflow: hidden;
@@ -1867,6 +1874,34 @@ main.practice-page {
   width: 100%;
   min-height: 48px;
   border-color: var(--blue);
+}
+
+/* Drill diagrams stay on white ice in dark mode so the black puck and
+   dark pass arrows remain visible. Page chrome around them still uses
+   the dark theme. */
+@media (prefers-color-scheme: dark) {
+  .anim-frame,
+  .drill-anim,
+  .diagram img,
+  .card-media,
+  .card-media img,
+  .plan-thumb,
+  .plan-thumb img,
+  .practice-media,
+  .practice-still {
+    background: #ffffff;
+    color-scheme: only light;
+    filter: none;
+    opacity: 1;
+  }
+
+  .anim-frame,
+  .diagram,
+  .card-media,
+  .plan-thumb,
+  .practice-media {
+    border-color: #3d556c;
+  }
 }
 
 @media (prefers-color-scheme: dark) {

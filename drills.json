@@ -1822,21 +1822,21 @@
       "slug": "dump-and-chase",
       "added": "2026-11-27",
       "title": "Dump and Chase",
-      "subtitle": "Coach dumps to the far corner. F2 and F3 retrieve, F1 taps it in at the back post.",
-      "blurb": "A basic 5-on-5 tactic. F1 leads the rush by a few strides, with F2 and F3 trailing in the middle and far-wall lanes. When two D and a backchecker swarm the carrier and there is no lane, F1 dumps the puck into the weak-side corner \u2014 the one opposite the carrier and the swarm. F2 and F3 both go hard to the corner to retrieve it, and F1 drives to the back post. The first one to the puck (F2, who has the shorter path) fires a hard pass out to F1, who taps it in. The attacking D stay back near their own blue line. Dump only when you cannot carry it in.",
-      "diagramAlt": "Full-ice practice diagram of Dump and Chase. Three forward lines stand in the neutral zone: F1 on the strong-side wall, F3 in the middle, and F2 on the far wall. A coach near centre ice dumps the puck into the far, weak-side corner. Three pylons and a passive defender mark a swarm on the strong side of the offensive blue line. F2 and F3 chase the puck into the far corner, F1 drives to the back post, and F2's pass is tapped in.",
+      "subtitle": "Coach dumps to the far corner. The D is a step ahead, and F1 taps in the back-post pass.",
+      "blurb": "A basic 5-on-5 tactic. F1 leads the rush by a few strides, with F2 and F3 trailing in the middle and far-wall lanes. When the strong-side D and a backchecker swarm the carrier and there is no lane, F1 dumps the puck into the weak-side corner \u2014 the one opposite the carrier and the swarm. The weak-side D is in that race and only a step ahead, so F2 and F3 have to battle for the puck rather than pick it up free. F2 wins the battle and fires a hard pass to F1 at the back post, who taps it in. The attacking D stay back near their own blue line. Dump only when you cannot carry it in.",
+      "diagramAlt": "Full-ice practice diagram of Dump and Chase. Three forward lines stand in the neutral zone: F1 on the strong-side wall, F3 in the middle, and F2 on the far wall. A coach near centre ice dumps the puck into the far, weak-side corner. Three pylons mark a swarm on the strong side of the offensive blue line. The defending D is on the weak side, a step ahead of F2, and races F2 and F3 into the corner. They battle for the puck, F1 drives to the back post, and F2's pass is tapped in.",
       "tags": ["full-ice", "zone-entry", "tactics"],
       "tacticsViews": true,
       "gameSubtitle": "Wrong way first: don't dump into the swarm. Then the right way \u2014 weak-side dump and chase.",
-      "gameDiagramAlt": "Full-ice 5-on-5 diagram of Dump and Chase. The attacking team (blue) comes up ice, with F1 carrying on the strong-side wall and F2 and F3 trailing. Two defending D and a backchecker (violet) swarm F1. The wrong way is a dump into that swarm, which their D picks off. The right way is a dump into the weak-side corner. F2 and F3 chase it, and F1 taps in a pass at the back post. Both goalies are shown.",
+      "gameDiagramAlt": "Full-ice 5-on-5 diagram of Dump and Chase. The attacking team (blue) comes up ice, with F1 carrying on the strong-side wall and F2 and F3 trailing. The strong-side D and a backchecker swarm F1. The wrong way is a dump into that swarm, which their D picks off. The right way is a dump into the weak-side corner, where their weak-side D is only a step ahead of F2 and F3. The three of them race the puck. F2 wins the battle and F1 taps in a pass at the back post. Both goalies are shown.",
       "excalidrawUrl": null,
       "coachingPoints": [
         "Lines in the neutral zone: F1 on the strong-side wall, F3 in the middle, F2 on the far wall.",
         "The coach (or F1) dumps the puck into the far, weak-side corner.",
         "The pylons are the swarm. Don't dump that side.",
         "Chip it so the puck dies in the corner.",
-        "F2 and F3 both go hard to the puck. Win the race.",
-        "The first one to the puck fires a hard pass to the back post.",
+        "The D is in the race and a step ahead. F2 and F3 have to battle for the puck in the corner.",
+        "Win the battle, then fire a hard pass to the back post.",
         "F1, stick on the ice at the back post."
       ],
       "gameCoachingPoints": [
@@ -1844,26 +1844,26 @@
         "Wrong way: a dump into the swarm, or trying to deke through three defenders, turns over.",
         "Right way: dump to the weak-side corner — the one opposite you and the swarm.",
         "Chip it so the puck dies in the corner. A hard rim can go to the goalie or all the way around.",
-        "F2 and F3 both go hard to the puck in the weak-side corner. Win the race.",
-        "The first one to the puck fires a hard pass to the back post.",
+        "The weak-side D is a step ahead. F2 and F3 battle them for the puck in the corner.",
+        "Win the battle, then fire a hard pass to the back post.",
         "F1, stick on the ice at the back post.",
         "Attacking D: stay back near our blue line. Don't pinch up during the retrieval."
       ],
       "steps": [
-        "Setup: Three lines in the neutral zone — F1 on the strong-side wall, F3 in the middle, F2 on the far wall. A coach has pucks near centre ice. Three pylons mark a swarm on the strong side of the offensive blue line, with a passive D there. A goalie is in the far net.",
+        "Setup: Three lines in the neutral zone — F1 on the strong-side wall, F3 in the middle, F2 on the far wall. A coach has pucks near centre ice. Three pylons mark a swarm on the strong side of the offensive blue line. The defending D is on the weak side, a step ahead of F2, so the dump is a fair race. A goalie is in the far net.",
         "The coach dumps the puck into the far, weak-side corner.",
-        "F2 and F3 race to the corner to retrieve it. F1 drives to the back post.",
-        "F2, first to the puck, fires a hard pass to F1, who taps it in.",
+        "The D races to the corner a step ahead of F2 and F3. F2 and F3 battle the D for the puck. F1 drives to the back post.",
+        "F2 wins the battle and fires a hard pass to F1, who taps it in.",
         "The next three go."
       ],
       "gameSteps": [
         "Setup: 5-on-5. F1 has the puck on the strong side and leads the rush by a few strides. F2 and F3 trail slightly, spread evenly across the ice. The attacking D stay back near their own blue line. A goalie is in each net.",
         "F1 carries up the strong-side wall toward the offensive blue line. F2 and F3 trail in their lanes.",
-        "Two D and a backchecker swarm F1 and take away the lane.",
+        "The strong-side D and a backchecker swarm F1 and take away the lane. The weak-side D stays a step ahead of F2.",
         "Wrong way: F1 dumps the puck into the swarm on the strong side. Their D takes it.",
         "Right way: From the same spot, F1 dumps the puck into the weak-side corner, the one opposite the swarm.",
-        "F2 and F3 both go hard to the corner to retrieve the puck. F1 skates to the back post. The attacking D stay back near their own blue line.",
-        "F2, first to the puck, fires a hard pass from the corner to F1 at the back post. F1 taps it in."
+        "The weak-side D is a step ahead of F2 and F3 and races them to the corner. It is a battle for the puck. F1 skates to the back post. The attacking D stay back near their own blue line.",
+        "F2 wins the battle and fires a hard pass from the corner to F1 at the back post. F1 taps it in."
       ],
       "related": ["wide-entry-drive-net", "zone-entry-delay", "two-v-two-hard-rim", "dump-fetch-back-post"]
     },
