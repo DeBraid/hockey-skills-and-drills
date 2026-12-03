@@ -812,7 +812,8 @@
         "d-to-wall-breakout-2-on-1",
         "controlled-skating-breakout",
         "olympic-breakout-pass",
-        "zone-exit-bounce-pass"
+        "zone-exit-bounce-pass",
+        "2d-1f-breakout-pass"
       ],
       "builds_toward": ["zone-exit-skate-weak-side", "zone-exit-reverse"],
       "excalidrawUrl": null
@@ -880,7 +881,7 @@
         "The F carries out, curls at the cone near the red line and attacks 1-on-0.",
         "Option: the coach calls which spot gets the pass. Later, add a D at the far blue line for a 1-on-1."
       ],
-      "related": ["d-to-wall-breakout", "olympic-breakout-pass"],
+      "related": ["d-to-wall-breakout", "olympic-breakout-pass", "2d-1f-breakout-pass"],
       "builds_toward": ["zone-exit-skate-weak-side", "zone-exit-reverse"],
       "excalidrawUrl": null
     },
@@ -1906,7 +1907,7 @@
         "Right way: From the same corner, D1 goes behind the net, using it as a shield, and skates out the weak side.",
         "D1 passes to the winger on the weak-side boards, who shows a target and carries toward the blue line."
       ],
-      "related": ["zone-exit-reverse", "d-to-wall-breakout", "controlled-skating-breakout"]
+      "related": ["zone-exit-reverse", "d-to-wall-breakout", "controlled-skating-breakout", "2d-1f-breakout-pass"]
     },
     {
       "slug": "zone-exit-reverse",
@@ -1951,7 +1952,7 @@
         "Right way: From the same corner, D1 carries toward the net and banks the puck off the end boards behind the net to D2.",
         "D2 passes up the weak-side wall to the winger, who shows a target and carries toward the blue line."
       ],
-      "related": ["zone-exit-skate-weak-side", "d-to-wall-breakout", "controlled-skating-breakout"]
+      "related": ["zone-exit-skate-weak-side", "d-to-wall-breakout", "controlled-skating-breakout", "2d-1f-breakout-pass"]
     },
     {
       "slug": "dump-fetch-back-post",
@@ -1978,6 +1979,34 @@
       ],
       "related": ["dump-and-chase", "wide-entry-drive-net", "two-on-zero-wide-and-middle"],
       "builds_toward": ["dump-and-chase"],
+      "excalidrawUrl": null
+    },
+    {
+      "slug": "2d-1f-breakout-pass",
+      "added": "2026-12-02",
+      "title": "2-D, 1-F Breakout Pass",
+      "skillGroup": "Breakout",
+      "subtitle": "Coach dumps it in. D1 and D2 go back, D-to-D, then a breakout pass to F in the middle.",
+      "blurb": "A two-D, one-forward breakout. Two D lines start at the boards on the blue line, and a forward starts in the middle. The coach dumps the puck into the corner. D1 retrieves it, D2 drops to the far side for support, and F curls low and opens up in the middle. D1 takes the puck out of the corner and makes a D-to-D pass behind the net to D2, who hits F in the middle. F carries out over the blue line. Then they rotate.",
+      "diagramAlt": "Half-ice diagram of 2-D, 1-F Breakout Pass, in our defensive zone. D1 and D2 lines wait at the boards on the blue line, a forward line waits in the middle, and a coach with pucks stands at the blue line. The coach dumps the puck into the corner. D1 skates back to retrieve it, D2 drops to the far side of the net, and F curls into the middle. D1 takes the puck out and passes behind the net to D2, who makes a breakout pass to F. F carries out over the blue line.",
+      "tags": ["half-ice", "breakout", "passing", "defence"],
+      "coachingPoints": [
+        "D1: go back hard to the puck and take it out of the tight corner before you pass.",
+        "D2: get to the far side of the net and be a target for the D-to-D.",
+        "F: curl low, then open up in the middle with your stick on the ice.",
+        "D-to-D behind the net, then a crisp pass up the middle.",
+        "F: catch it in stride and carry out over the blue line.",
+        "Rotate through all three spots."
+      ],
+      "steps": [
+        "D1 and D2 lines start at the boards on the blue line. F starts in the middle of the blue line. The coach has pucks at the blue. A goalie is in our net.",
+        "The coach dumps the puck into the corner. D1 skates back to retrieve it. D2 drops to the far side of the net. F curls low and opens up in the middle.",
+        "D1 takes the puck out of the corner and makes a D-to-D pass behind the net to D2.",
+        "D2 sends a breakout pass to F in the middle.",
+        "F carries out over the blue line. Everyone joins the back of their line and rotates."
+      ],
+      "related": ["d-to-wall-breakout", "controlled-skating-breakout", "zone-exit-reverse", "zone-exit-skate-weak-side"],
+      "builds_toward": ["zone-exit-reverse", "zone-exit-skate-weak-side"],
       "excalidrawUrl": null
     }
   ]

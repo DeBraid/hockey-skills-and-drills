@@ -534,6 +534,14 @@ A two-player building block for dump and chase. F1 carries over the blue line an
 
 [Note](drills/dump-fetch-back-post.md) · [Drill page](drills/dump-fetch-back-post/) · [Animation](media/dump-fetch-back-post/dump-fetch-back-post-anim.html) · [PNG](media/dump-fetch-back-post/dump-fetch-back-post.png) · [Excalidraw](media/dump-fetch-back-post/dump-fetch-back-post.excalidraw)
 
+### [2-D, 1-F Breakout Pass](drills/2d-1f-breakout-pass.md)
+
+A two-D, one-forward breakout. Two D lines start at the boards on the blue line, and a forward starts in the middle. The coach dumps the puck into the corner. D1 retrieves it, D2 drops to the far side for support, and F curls low and opens up in the middle. D1 takes the puck out of the corner and makes a D-to-D pass behind the net to D2, who hits F in the middle. F carries out over the blue line. Then they rotate.
+
+**Tags:** `half-ice`, `breakout`, `passing`, `defence`
+
+[Note](drills/2d-1f-breakout-pass.md) · [Drill page](drills/2d-1f-breakout-pass/) · [Animation](media/2d-1f-breakout-pass/2d-1f-breakout-pass-anim.html) · [PNG](media/2d-1f-breakout-pass/2d-1f-breakout-pass.png) · [Excalidraw](media/2d-1f-breakout-pass/2d-1f-breakout-pass.excalidraw)
+
 
 ## Add a drill
 
