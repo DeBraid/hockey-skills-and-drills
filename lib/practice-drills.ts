@@ -350,5 +350,25 @@ export const PRACTICE_DRILLS: Record<string, PracticeDrill> = {
     "title": "5-on-0 Breakout: Wing Switch",
     "png": "/media/five-on-zero-breakout-wing-switch/five-on-zero-breakout-wing-switch.png",
     "alt": "Full-ice diagram of 5-on-0 Breakout: Wing Switch, attacking left to right. D1 starts below the left goal line with pucks, D2 supports at the net front, and three forward lines wait in the left zone (F1 bottom wall, F2 middle, F3 top wall). D1 passes to F1 on the wall, F1 bumps to F2, F2 switches it to F3 before the right blue line, and F3 carries in and shoots. F1 drives the net, F2 trails the high slot, and D1 and D2 hold the blue line. A goalie is in the right net."
+  },
+  "keep-away-neutral-bumper": {
+    "title": "Keep Away with a Neutral Bumper",
+    "png": "/media/keep-away-neutral-bumper/keep-away-neutral-bumper.png",
+    "alt": "Zone diagram of Keep Away with a Neutral Bumper. Three O players and a bumper labelled B keep the puck away from two X defenders. The puck is passed five times in a row, including through the bumper, while the X players close. The coach stands at the blue line with a pile of pucks."
+  },
+  "two-v-two-down-low": {
+    "title": "2v2 Down Low",
+    "png": "/media/two-v-two-down-low/two-v-two-down-low.png",
+    "alt": "Zone diagram of 2v2 Down Low. Two O and two X play below the faceoff dots with a goalie in net. The coach in the corner feeds a puck to a low O, who passes across, and the far O shoots. Waiting lines stand along the blue line."
+  },
+  "three-zone-game": {
+    "title": "Three-Zone Game",
+    "png": "/media/three-zone-game/three-zone-game.png",
+    "alt": "Half-ice diagram of the Three-Zone Game. Two nets face each other, and four cones split the ice into an exit zone, a middle pass-only zone, and an entry zone. The coach passes to an O in the exit zone, that O passes to a teammate in the middle, the middle O passes into the entry zone, and the third O shoots."
+  },
+  "gates-game": {
+    "title": "Gates Game",
+    "png": "/media/gates-game/gates-game.png",
+    "alt": "Zone diagram of the Gates Game. Four pairs of cones form gates around the zone. An O skates the puck through a gate along the boards, then passes through the middle gate to a teammate. Two X defenders try to stop them. The coach stands at the blue line with pucks."
   }
 }

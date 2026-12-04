@@ -26,3 +26,7 @@ The drill page embeds the HTML animation. The PNG is the still diagram and the h
 4. Progression 3: one puck and one defender. If the defender intercepts, they swap with the passer.
 5. Progression 4: two defenders, one puck. Rotate defenders every 30-60 seconds; 5+ passes in a row scores a point.
 
+## Related drills
+
+- [Keep Away with a Neutral Bumper](keep-away-neutral-bumper.md)
+

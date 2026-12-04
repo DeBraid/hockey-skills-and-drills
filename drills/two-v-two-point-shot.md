@@ -27,3 +27,7 @@ The drill page embeds the HTML animation. The PNG is the still diagram and the h
 
 Open the Excalidraw file above in [Excalidraw](https://excalidraw.com) to change the diagram.
 
+## Related drills
+
+- [2v2 Down Low](two-v-two-down-low.md)
+
