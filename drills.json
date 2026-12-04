@@ -373,7 +373,7 @@
         "At the goal line, skate back up the outside to your line.",
         "The next skater goes as soon as the one ahead passes the second cone."
       ],
-      "related": []
+      "related": ["gates-game"]
     },
     {
       "slug": "lateral-step-overs",
@@ -445,7 +445,7 @@
         "On a change of possession, move the puck up to the point before attacking.",
         "Goal or 60 seconds: O and D swap. Each group gets 1 turn on O, 1 on D and 1 rest."
       ],
-      "related": []
+      "related": ["two-v-two-down-low"]
     },
     {
       "slug": "two-v-two-hard-rim",
@@ -519,7 +519,7 @@
         "When the coach has the puck, the D come off, the O flip to D, and 3 fresh skaters come on as O.",
         "Progression: all 3 D must touch the puck before passing to the coach."
       ],
-      "related": []
+      "related": ["three-zone-game"]
     },
     {
       "slug": "defend-the-cone",
@@ -698,7 +698,7 @@
         "Progression 4: two defenders, one puck. Rotate defenders every 30-60 seconds; 5+ passes in a row scores a point."
       ],
       "excalidrawUrl": "https://excalidraw.com/#json=1iQYrQZ1I5S0RjrQhcTch,13-N7oyKVGGFOjJQSDirxg",
-      "related": []
+      "related": ["keep-away-neutral-bumper"]
     },
     {
       "slug": "zone-entry-delay",
@@ -2132,7 +2132,111 @@
       "related": ["full-ice-5-on-0-breakout", "breakout-regroup-3-on-2", "three-on-two-two-pass-transition"],
       "builds_toward": ["breakout-regroup-3-on-2", "three-on-two-two-pass-transition"],
       "excalidrawUrl": null
-    }
+    },
 
+    {
+      "slug": "keep-away-neutral-bumper",
+      "added": "2026-12-04",
+      "title": "Keep Away with a Neutral Bumper",
+      "skillGroup": "Passing",
+      "subtitle": "3v2 in the zone, plus one bumper who always plays for the team with the puck. Five passes in a row is a point.",
+      "blurb": "A small-area passing game for U11. Three attackers keep the puck away from two defenders, and one neutral bumper always plays for the team with the puck. Complete five passes in a row to score a point. Short 30-45 second shifts. Teaches support, getting open, and passing with your head up.",
+      "diagramAlt": "Zone diagram of Keep Away with a Neutral Bumper. Three O players and a bumper labelled B keep the puck away from two X defenders. The puck is passed five times in a row, including through the bumper, while the X players close. The coach stands at the blue line with a pile of pucks.",
+      "tags": ["small-area-game", "passing"],
+      "excalidrawUrl": null,
+      "coachingPoints": [
+        "Head up: know your next pass before the puck arrives.",
+        "B always plays for the team with the puck. Support the carrier and get open.",
+        "Five passes in a row is a point. Count them out loud.",
+        "Keep the game moving. Change a rule instead of stopping play: one-touch, or B must touch every other pass.",
+        "30-45 second shifts, then a new group."
+      ],
+      "steps": [
+        "3 O and 2 X in one zone, plus a bumper (B). The coach has pucks at the blue line.",
+        "B always plays for the team with the puck, so the puck team is always a player up.",
+        "Keep the puck. Five passes in a row scores a point.",
+        "On a turnover, B flips and plays for the new puck team. The coach feeds a new puck if it leaves the area.",
+        "Progression: one-touch passing, or B must touch every other pass."
+      ],
+      "related": ["rondo-passing", "triangle-passing-on-the-move", "sharks-and-minnows"]
+    },
+    {
+      "slug": "two-v-two-down-low",
+      "added": "2026-12-04",
+      "title": "2v2 Down Low",
+      "skillGroup": "Shooting",
+      "subtitle": "Below the dots, one net, goalie in. Coach feeds from the corner. Quick shots, rebounds, and net-front battles.",
+      "blurb": "A tight 2-on-2 below the dots with a goalie in net. The coach feeds a puck from the corner (or the point). Kids take quick shots, hunt rebounds, and battle in front. Short 30-45 second shifts. Simple and competitive for U11.",
+      "diagramAlt": "Zone diagram of 2v2 Down Low. Two O and two X play below the faceoff dots with a goalie in net. The coach in the corner feeds a puck to a low O, who passes across, and the far O shoots. Waiting lines stand along the blue line.",
+      "tags": ["small-area-game", "shooting", "defence"],
+      "excalidrawUrl": null,
+      "coachingPoints": [
+        "Play stays below the dots. Shoot quickly and go to the net for the rebound.",
+        "Stick on the ice at the net. Battle for body position, not a reach.",
+        "D: stay between the puck and the net, and clear rebounds out past the dots.",
+        "Keep it going. Change a rule instead of stopping play: tips only, or D must clear past the dots.",
+        "30-45 second shifts, then a new 2v2. Coach can also feed from the point."
+      ],
+      "steps": [
+        "2 O and 2 X below the dots, a goalie in net, and the coach in the corner with pucks.",
+        "The coach feeds a puck in. O look for a quick shot or a pass across, then hunt the rebound.",
+        "Play until a goal, a clear past the dots, or the whistle.",
+        "30-45 second shifts. The next 2v2 steps in from the blue line.",
+        "Variation: the coach feeds from the point instead of the corner."
+      ],
+      "related": ["two-v-two-point-shot", "rebounds-in-tight", "net-front-tips-screens", "goalie-rebound-game"]
+    },
+    {
+      "slug": "three-zone-game",
+      "added": "2026-12-04",
+      "title": "Three-Zone Game",
+      "skillGroup": "Tactics",
+      "subtitle": "Half ice, 3v3, three zones. The puck must go through every zone. In the middle you can pass, but you can't carry.",
+      "blurb": "A half-ice 3-on-3 with two nets and cones splitting the ice into three zones: Exit, Pass only, and Entry. The puck has to go through every zone. In the middle zone players may pass but may not carry. Use it to practise the exit-pass-entry idea: receive for the exit, pass through the middle with possession, then enter and shoot. Short 30-45 second shifts.",
+      "diagramAlt": "Half-ice diagram of the Three-Zone Game. Two nets face each other, and four cones split the ice into an exit zone, a middle pass-only zone, and an entry zone. The coach passes to an O in the exit zone, that O passes to a teammate in the middle, the middle O passes into the entry zone, and the third O shoots.",
+      "tags": ["small-area-game", "half-ice", "passing", "breakout", "zone-entry"],
+      "excalidrawUrl": null,
+      "coachingPoints": [
+        "The puck must go through every zone: exit, middle, then entry.",
+        "In the middle zone you can pass, but you cannot carry the puck.",
+        "Receive in the exit zone with your head up, then move the puck into the middle.",
+        "Enter the far zone with possession and get a shot.",
+        "Keep it moving. Change a rule instead of stopping play: one-touch in the middle, or all three must touch the puck."
+      ],
+      "steps": [
+        "Half ice, a net at each end, and cones splitting the ice into three zones: Exit, Pass only (no carry), and Entry.",
+        "3v3. The coach starts the puck in the exit zone.",
+        "The puck must pass through every zone. In the middle, pass only — no carrying.",
+        "Enter the far zone and try to score. Then attack the other way the same way.",
+        "30-45 second shifts. Progression: one-touch in the middle, or all three O must touch the puck."
+      ],
+      "related": ["half-ice-3v3", "zone-exit-bounce-pass", "zone-entry-delay", "three-on-two-two-pass-transition"]
+    },
+    {
+      "slug": "gates-game",
+      "added": "2026-12-04",
+      "title": "Gates Game",
+      "skillGroup": "Skating",
+      "subtitle": "2v2 or 3v3 in a zone. Cone pairs are gates. Score by skating or passing the puck through any gate.",
+      "blurb": "A small-area skating and puck-control game. Pairs of cones make gates around the zone. In a 2v2 or 3v3, a team scores by skating or passing the puck through any gate. Teaches edges, turning, and heads-up puck control. Short 30-45 second shifts.",
+      "diagramAlt": "Zone diagram of the Gates Game. Four pairs of cones form gates around the zone. An O skates the puck through a gate along the boards, then passes through the middle gate to a teammate. Two X defenders try to stop them. The coach stands at the blue line with pucks.",
+      "tags": ["small-area-game", "skating", "stickhandling"],
+      "excalidrawUrl": null,
+      "coachingPoints": [
+        "Score by skating or passing the puck through any gate. Head up so you see the next gate.",
+        "Use your edges and tight turns to change direction into a gate.",
+        "Protect the puck and look for a teammate if a gate is covered.",
+        "Keep the game moving. Change a rule instead of stopping play: must use a new gate each time, or play 3v3.",
+        "30-45 second shifts, then a new group."
+      ],
+      "steps": [
+        "Set cone pairs as gates around one zone. Play 2v2 (or 3v3).",
+        "The coach can feed a puck to start. A team scores by skating or passing the puck through any gate.",
+        "Play 30-45 second shifts. Keep your head up and use your edges.",
+        "The coach feeds a new puck if it leaves the area.",
+        "Progression: you must use a different gate than the last one, or play 3v3."
+      ],
+      "related": ["cone-weave", "stickhandling-obstacle-course", "sharks-and-minnows"]
+    }
   ]
 }

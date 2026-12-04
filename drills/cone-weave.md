@@ -26,3 +26,7 @@ The drill page embeds the HTML animation. The PNG is the still diagram and the h
 
 Open the Excalidraw file above in [Excalidraw](https://excalidraw.com) to change the diagram.
 
+## Related drills
+
+- [Gates Game](gates-game.md)
+

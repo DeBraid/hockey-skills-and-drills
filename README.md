@@ -574,6 +574,38 @@ A full-ice 5-on-0 that puts the mandatory wing switch on the exit-to-entry. D1 r
 
 [Note](drills/five-on-zero-breakout-wing-switch.md) · [Drill page](drills/five-on-zero-breakout-wing-switch/) · [Animation](media/five-on-zero-breakout-wing-switch/five-on-zero-breakout-wing-switch-anim.html) · [PNG](media/five-on-zero-breakout-wing-switch/five-on-zero-breakout-wing-switch.png) · [Excalidraw](media/five-on-zero-breakout-wing-switch/five-on-zero-breakout-wing-switch.excalidraw)
 
+### [Keep Away with a Neutral Bumper](drills/keep-away-neutral-bumper.md)
+
+A small-area passing game for U11. Three attackers keep the puck away from two defenders, and one neutral bumper always plays for the team with the puck. Complete five passes in a row to score a point. Short 30-45 second shifts. Teaches support, getting open, and passing with your head up.
+
+**Tags:** `small-area-game`, `passing`
+
+[Note](drills/keep-away-neutral-bumper.md) · [Drill page](drills/keep-away-neutral-bumper/) · [Animation](media/keep-away-neutral-bumper/keep-away-neutral-bumper-anim.html) · [PNG](media/keep-away-neutral-bumper/keep-away-neutral-bumper.png) · [Excalidraw](media/keep-away-neutral-bumper/keep-away-neutral-bumper.excalidraw)
+
+### [2v2 Down Low](drills/two-v-two-down-low.md)
+
+A tight 2-on-2 below the dots with a goalie in net. The coach feeds a puck from the corner (or the point). Kids take quick shots, hunt rebounds, and battle in front. Short 30-45 second shifts. Simple and competitive for U11.
+
+**Tags:** `small-area-game`, `shooting`, `defence`
+
+[Note](drills/two-v-two-down-low.md) · [Drill page](drills/two-v-two-down-low/) · [Animation](media/two-v-two-down-low/two-v-two-down-low-anim.html) · [PNG](media/two-v-two-down-low/two-v-two-down-low.png) · [Excalidraw](media/two-v-two-down-low/two-v-two-down-low.excalidraw)
+
+### [Three-Zone Game](drills/three-zone-game.md)
+
+A half-ice 3-on-3 with two nets and cones splitting the ice into three zones: Exit, Pass only, and Entry. The puck has to go through every zone. In the middle zone players may pass but may not carry. Use it to practise the exit-pass-entry idea: receive for the exit, pass through the middle with possession, then enter and shoot. Short 30-45 second shifts.
+
+**Tags:** `small-area-game`, `half-ice`, `passing`, `breakout`, `zone-entry`
+
+[Note](drills/three-zone-game.md) · [Drill page](drills/three-zone-game/) · [Animation](media/three-zone-game/three-zone-game-anim.html) · [PNG](media/three-zone-game/three-zone-game.png) · [Excalidraw](media/three-zone-game/three-zone-game.excalidraw)
+
+### [Gates Game](drills/gates-game.md)
+
+A small-area skating and puck-control game. Pairs of cones make gates around the zone. In a 2v2 or 3v3, a team scores by skating or passing the puck through any gate. Teaches edges, turning, and heads-up puck control. Short 30-45 second shifts.
+
+**Tags:** `small-area-game`, `skating`, `stickhandling`
+
+[Note](drills/gates-game.md) · [Drill page](drills/gates-game/) · [Animation](media/gates-game/gates-game-anim.html) · [PNG](media/gates-game/gates-game.png) · [Excalidraw](media/gates-game/gates-game.excalidraw)
+
 
 ## Add a drill
 
