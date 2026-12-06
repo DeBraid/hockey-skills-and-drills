@@ -606,6 +606,14 @@ A small-area skating and puck-control game. Pairs of cones make gates around the
 
 [Note](drills/gates-game.md) · [Drill page](drills/gates-game/) · [Animation](media/gates-game/gates-game-anim.html) · [PNG](media/gates-game/gates-game.png) · [Excalidraw](media/gates-game/gates-game.excalidraw)
 
+### [Box +1 Defensive Zone Coverage](drills/box-plus-one.md)
+
+A simple defensive-zone system. Two D stay low and two wingers stay high to form a box that protects the slot. The fifth player, the +1 (usually the centre), pressures whoever has the puck. The box moves with the puck: it tilts toward the corner, stays tight at the points, and collapses on the slot. Five diagrams show the puck in the left corner, the right corner, at the left D, at the right D, and in the slot. Left and right are from our goalie's view, looking up the ice: left is the top of each diagram.
+
+**Tags:** `half-ice`, `tactics`, `defence`
+
+[Note](drills/box-plus-one.md) · [Drill page](drills/box-plus-one/) · [Animation](media/box-plus-one/box-plus-one-anim.html) · [PNG](media/box-plus-one/box-plus-one.png) · [Excalidraw](media/box-plus-one/box-plus-one.excalidraw)
+
 
 ## Add a drill
 
