@@ -2306,6 +2306,41 @@
         "zone-exit-reverse",
         "backcheck-2on1-to-2on2"
       ]
+    },
+    {
+      "slug": "corner-pass-blue-line-shot",
+      "added": "2026-12-06",
+      "title": "Corner Pass to Blue-Line Shot",
+      "skillGroup": "Combo",
+      "subtitle": "Pass from the corner, skate up the wall, take the return pass and shoot.",
+      "blurb": "A half-ice give-and-go for U11s. Two lines in one end: the corner line has the pucks, and the front line stands at the hash marks on the same side. The corner player passes to the hash, skates up the boards to the blue line, curls, takes the return pass, and attacks the net for a shot. After the shot they switch lines. The next pair goes when the return pass hits the stick, so the drill keeps flowing.",
+      "diagramAlt": "Half-ice diagram of Corner Pass to Blue-Line Shot. Line A stands in the bottom corner with a pile of pucks, queued along the goal line. Line B stands at the hash marks inside the bottom circle. The front corner player passes to the front of line B, skates up the bottom boards to the blue line and curls toward the middle, takes the return pass, carries into the slot and shoots on the goalie.",
+      "tags": [
+        "half-ice",
+        "passing",
+        "shooting",
+        "skating"
+      ],
+      "coachingPoints": [
+        "Give a target: stick on the ice, blade facing the passer, and make eye contact before the puck comes.",
+        "The corner player starts skating up the wall as soon as the first pass hits the stick.",
+        "The return pass leads the skater as they curl off the blue line.",
+        "Catch, attack the net, and shoot to score.",
+        "After the shot, switch lines. The next pair goes when the return pass hits the stick."
+      ],
+      "related": [
+        "give-and-go-shot",
+        "low-to-high-give-and-go",
+        "follow-the-pass"
+      ],
+      "excalidrawUrl": null,
+      "steps": [
+        "Two lines in one end: line A in the corner with pucks, along the goal line. Line B in front at the hash marks, inside the circle on the same side.",
+        "A passes to B.",
+        "As soon as the pass hits B's stick, A skates up the boards to the blue line and curls toward the middle.",
+        "B passes to A. A attacks the net and shoots.",
+        "The shooter joins the back of B's line, and the passer joins the back of A's line. The next pair goes when the return pass hits the stick."
+      ]
     }
   ]
 }

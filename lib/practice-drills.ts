@@ -375,5 +375,10 @@ export const PRACTICE_DRILLS: Record<string, PracticeDrill> = {
     "title": "Box +1 Defensive Zone Coverage",
     "png": "/media/box-plus-one/box-plus-one.png",
     "alt": "Half-ice diagram of Box +1 with the puck in our left corner (top of the picture). Five attackers (red X) stand in the left corner, right corner, left point, right point and slot. Our four box players (D D W W) form a tilted green dashed box toward the left side, and our +1 skates at the puck carrier in the corner."
+  },
+  "corner-pass-blue-line-shot": {
+    "title": "Corner Pass to Blue-Line Shot",
+    "png": "/media/corner-pass-blue-line-shot/corner-pass-blue-line-shot.png",
+    "alt": "Half-ice diagram of Corner Pass to Blue-Line Shot. Line A stands in the bottom corner with a pile of pucks, queued along the goal line. Line B stands at the hash marks inside the bottom circle. The front corner player passes to the front of line B, skates up the bottom boards to the blue line and curls toward the middle, takes the return pass, carries into the slot and shoots on the goalie."
   }
 }
