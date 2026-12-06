@@ -614,6 +614,14 @@ A simple defensive-zone system. Two D stay low and two wingers stay high to form
 
 [Note](drills/box-plus-one.md) · [Drill page](drills/box-plus-one/) · [Animation](media/box-plus-one/box-plus-one-anim.html) · [PNG](media/box-plus-one/box-plus-one.png) · [Excalidraw](media/box-plus-one/box-plus-one.excalidraw)
 
+### [Corner Pass to Blue-Line Shot](drills/corner-pass-blue-line-shot.md)
+
+A half-ice give-and-go for U11s. Two lines in one end: the corner line has the pucks, and the front line stands at the hash marks on the same side. The corner player passes to the hash, skates up the boards to the blue line, curls, takes the return pass, and attacks the net for a shot. After the shot they switch lines. The next pair goes when the return pass hits the stick, so the drill keeps flowing.
+
+**Tags:** `half-ice`, `passing`, `shooting`, `skating`
+
+[Note](drills/corner-pass-blue-line-shot.md) · [Drill page](drills/corner-pass-blue-line-shot/) · [Animation](media/corner-pass-blue-line-shot/corner-pass-blue-line-shot-anim.html) · [PNG](media/corner-pass-blue-line-shot/corner-pass-blue-line-shot.png) · [Excalidraw](media/corner-pass-blue-line-shot/corner-pass-blue-line-shot.excalidraw)
+
 
 ## Add a drill
 
