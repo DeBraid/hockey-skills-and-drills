@@ -379,6 +379,6 @@ export const PRACTICE_DRILLS: Record<string, PracticeDrill> = {
   "corner-pass-blue-line-shot": {
     "title": "Corner Pass to Blue-Line Shot",
     "png": "/media/corner-pass-blue-line-shot/corner-pass-blue-line-shot.png",
-    "alt": "Half-ice diagram of Corner Pass to Blue-Line Shot. Line A stands in the bottom corner with a pile of pucks, queued along the goal line. Line B stands at the hash marks inside the bottom circle. The front corner player passes to the front of line B, skates up the bottom boards to the blue line and curls toward the middle, takes the return pass, carries into the slot and shoots on the goalie."
+    "alt": "Half-ice diagram of Corner Pass to Blue-Line Shot. Line A stands in the bottom corner with a pile of pucks, queued along the goal line. Line B stands in the top corner with a pile of pucks, also queued along the goal line. The front of line A passes behind the net to the front of line B, skates up the bottom boards to the blue line and curls toward the middle, takes the return pass, carries into the slot and shoots on the goalie."
   }
 }
