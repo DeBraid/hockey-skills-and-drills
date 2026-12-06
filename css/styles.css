@@ -2190,3 +2190,13 @@ main.practice-page {
 .menu-foot:empty { display: none; }
 .menu-auth { font-size: .85rem; font-weight: 600; opacity: .85; min-height: 36px; }
 @media print { .menu-btn, .menu-panel { display: none !important; } }
+
+.diagram + .diagram {
+  margin-top: 1rem;
+}
+
+.diagram h3 {
+  margin: 0;
+  padding: 0.7rem 0.85rem 0.5rem;
+  font-size: 1.05rem;
+}

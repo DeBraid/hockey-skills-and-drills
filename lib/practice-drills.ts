@@ -370,5 +370,10 @@ export const PRACTICE_DRILLS: Record<string, PracticeDrill> = {
     "title": "Gates Game",
     "png": "/media/gates-game/gates-game.png",
     "alt": "Zone diagram of the Gates Game. Four pairs of cones form gates around the zone. An O skates the puck through a gate along the boards, then passes through the middle gate to a teammate. Two X defenders try to stop them. The coach stands at the blue line with pucks."
+  },
+  "box-plus-one": {
+    "title": "Box +1 Defensive Zone Coverage",
+    "png": "/media/box-plus-one/box-plus-one.png",
+    "alt": "Half-ice diagram of Box +1 with the puck in our left corner (top of the picture). Five attackers (red X) stand in the left corner, right corner, left point, right point and slot. Our four box players (D D W W) form a tilted green dashed box toward the left side, and our +1 skates at the puck carrier in the corner."
   }
 }

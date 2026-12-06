@@ -593,7 +593,7 @@ def write_drill_html(
       </figure>
     </section>
 
-{points_block}
+{gallery_block(drill, prefix)}{points_block}
 
 {steps_block}
 
@@ -628,6 +628,42 @@ def md_links(drill: dict, root_prefix: str, page_prefix: str) -> str:
     if drill.get("excalidrawUrl"):
         parts.append(f"[Edit in Excalidraw]({drill['excalidrawUrl']})")
     return " · ".join(parts)
+
+
+def gallery_block(drill: dict, prefix: str) -> str:
+    """Optional extra stills (e.g. one diagram per puck position), listed in `gallery` in drills.json."""
+    items = drill.get("gallery") or []
+    if not items:
+        return ""
+    figs = []
+    for item in items:
+        src = f"{prefix}media/{drill['slug']}/{item['file']}"
+        figs.append(
+            f'      <figure class="diagram">\n'
+            f'        <h3>{esc(item["title"])}</h3>\n'
+            f'        <img src="{src}" alt="{esc(item["alt"])}" loading="lazy">\n'
+            f'        <figcaption>{esc(item["caption"])}</figcaption>\n'
+            f'      </figure>'
+        )
+    figs_html = "\n".join(figs)
+    return f"""    <section class="panel" aria-labelledby="gallery-heading">
+      <h2 id="gallery-heading">{esc(drill.get("galleryHeading", "More diagrams"))}</h2>
+{figs_html}
+    </section>
+
+"""
+
+
+def gallery_md(drill: dict) -> str:
+    items = drill.get("gallery") or []
+    if not items:
+        return ""
+    parts = [f"\n\n## {drill.get('galleryHeading', 'More diagrams')}\n"]
+    for item in items:
+        parts.append(
+            f"### {item['title']}\n\n![{item['alt']}](../media/{drill['slug']}/{item['file']})\n\n{item['caption']}\n"
+        )
+    return "\n".join(parts)
 
 
 def media_block(drill: dict) -> str:
@@ -675,7 +711,7 @@ def write_drill_md(drill: dict, by_slug: dict[str, dict], labels: dict[str, str]
 {series}
 [All drills](../README.md) · {md_links(drill, '../', '')}
 
-{media_block(drill)}
+{media_block(drill)}{gallery_md(drill)}
 
 ## Coaching points
 
