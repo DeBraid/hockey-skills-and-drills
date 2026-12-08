@@ -1108,7 +1108,7 @@
 
   // Menu first, and each feature isolated, so one failure (e.g. storage
   // blocked in an in-app browser) can never hide the phone menu.
-  [initMobileMenu, initWelcome, initFeedbackPage, initPlanPage, initPracticePage, initPlansPage, initAccountPage, initAccounts, trackPageView].forEach(function (fn) {
+  [rewritePrefixedPostLinks, initMobileMenu, initWelcome, initFeedbackPage, initPlanPage, initPracticePage, initPlansPage, initAccountPage, initAccounts, trackPageView].forEach(function (fn) {
     try { fn(); } catch (error) { if (window.console) console.error(error); }
   });
 
@@ -2571,9 +2571,25 @@
     }
   }
 
-  // Menu (hamburger at every width): Drills, Plans, Feedback, and (any
-  // signed-in coach) Lineups and Rosters. Stats and Admin stay limited to
-  // ADMIN_EMAILS, the same server-side gate those pages already use.
+  // Post links are root-relative (/posts/<slug>/) so they still resolve when
+  // the index is opened at /posts with no trailing slash. When this copy of
+  // the site is served under a prefix (the script URL is not at /js/site.js),
+  // keep those links inside the prefix.
+  function rewritePrefixedPostLinks() {
+    var rootPath = rootUrl.pathname || "/";
+    if (rootPath === "/") return;
+    var prefix = rootPath.replace(/\/$/, "");
+    document.querySelectorAll("a[href^='/posts']").forEach(function (anchor) {
+      var href = anchor.getAttribute("href");
+      if (!href || (href !== "/posts" && href.indexOf("/posts/") !== 0)) return;
+      if (href.indexOf(prefix + "/") === 0) return;
+      anchor.setAttribute("href", prefix + href);
+    });
+  }
+
+  // Menu (hamburger at every width): Drills, Posts, Plans, Feedback, and
+  // (any signed-in coach) Lineups and Rosters. Stats and Admin stay limited
+  // to ADMIN_EMAILS, the same server-side gate those pages already use.
   function initMobileMenu() {
     var inner = document.querySelector(".site-header .header-inner");
     if (!inner || inner.querySelector(".menu-btn")) return;
@@ -2604,6 +2620,9 @@
       return li;
     }
     item("Drills", new URL("./", rootUrl).href);
+    var postsItem = item("Posts", new URL("posts/", rootUrl).href);
+    var postsAnchor = postsItem.querySelector("a");
+    if (postsAnchor && onPostsPage()) postsAnchor.setAttribute("aria-current", "page");
     var plansItem = item("Plans", new URL("plans/", rootUrl).href);
     var plansAnchor = plansItem.querySelector("a");
     if (plansAnchor && onPlansPage()) plansAnchor.setAttribute("aria-current", "page");
@@ -2726,6 +2745,11 @@
   function onPlansPage() {
     var path = window.location.pathname;
     return /\/plans\/(index\.html)?$/.test(path) || /\/plans$/.test(path);
+  }
+
+  function onPostsPage() {
+    var path = window.location.pathname;
+    return /\/posts(\/|$)/.test(path);
   }
 
   function onFeedbackPage() {
