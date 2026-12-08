@@ -1,6 +1,7 @@
 import { isAdmin, notFound } from "./admin.js"
 import { readSession, type AccountUser } from "./auth.js"
 import { getPool } from "./db.js"
+import { renderHouseGameLog } from "./u11-house-games.js"
 
 const STATS_KEY = "u11_house_2026-27"
 const SELECT_STATS_KEY = "u11_select_2026-27"
@@ -30,7 +31,7 @@ export const U11_HOUSE_CONFIG: StatsViewConfig = {
   focusShortLabel: "Stars",
   defaultSource: "GameSheet, WNMH House League 2026-27, U11",
   colophonNote:
-    "Save percentage is omitted because shots on goal are not tracked. Stars game log trails the WNMH site by about one game.",
+    "Save percentage is omitted because shots on goal are not tracked. The Stars playoff log on this page keeps its own totals, separate from this league snapshot.",
   otherView: { href: "/stats/u11-select", label: "U11 Select" },
 }
 
@@ -539,9 +540,16 @@ export function renderU11StatsPage(
 
     ${macroHtml}
 
+    ${config.key === U11_HOUSE_CONFIG.key ? renderHouseGameLog() : ""}
+
     <section class="block" aria-labelledby="h-standings">
       <div class="block-head">
         <h2 id="h-standings">Standings &amp; Goal Balance</h2>
+        ${
+          config.key === U11_HOUSE_CONFIG.key
+            ? `<p class="legend">League snapshot. The playoff log above keeps its own totals.</p>`
+            : ""
+        }
         <p class="legend">
           <span class="leg-item"><span class="leg-dot ga"></span>goals against</span>
           <span class="leg-item"><span class="leg-dot gf"></span>goals for</span>
@@ -1431,6 +1439,49 @@ function pageShell(body: string, config: StatsViewConfig = U11_HOUSE_CONFIG): st
       background: var(--ink);
     }
 
+    .log-h {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: 1.02rem;
+      margin: 14px 0 4px;
+    }
+
+    .log-kicker { margin: 0 0 8px; }
+
+    .log-list {
+      list-style: none;
+      margin: 0 0 10px;
+      padding: 0;
+    }
+
+    .log-list li {
+      padding: 3px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .log-scroll { overflow-x: auto; }
+
+    .log-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 320px;
+      font-size: 13px;
+    }
+
+    .log-table th,
+    .log-table td {
+      text-align: left;
+      padding: 4px 10px 4px 0;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+
+    .log-table th {
+      font-weight: 500;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
     .colophon {
       margin-top: 28px;
       padding-top: 10px;
@@ -1495,6 +1546,9 @@ function pageShell(body: string, config: StatsViewConfig = U11_HOUSE_CONFIG): st
       .gl-team::after { content: " · "; }
       .gl-sub { font-size: 13px; }
       .gl-track { height: 26px; }
+      .log-h { font-size: 1.25rem; }
+      .log-table { font-size: 15px; }
+      .log-table th { font-size: 13px; }
       .colophon { font-size: 14px; margin-top: 36px; }
     }
   </style>
