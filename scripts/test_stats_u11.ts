@@ -1,6 +1,8 @@
 import assert from "node:assert/strict"
+import fs from "node:fs"
 import { JSDOM } from "jsdom"
 import adminHandler from "../api/admin.js"
+import { houseLogAudit } from "../lib/u11-house-games.js"
 import {
   handleStatsHub,
   handleU11SelectStats,
@@ -309,6 +311,106 @@ async function main(): Promise<void> {
 
   const hubViaAdmin = await adminHandler.fetch(new Request("https://hockey.derekbraid.com/api/admin?__admin=stats"))
   assert.equal(hubViaAdmin.status, 404)
+
+  // House playoff log is separate from the league snapshot. Select is unchanged.
+  const audit = houseLogAudit()
+  assert.deepEqual(audit.errors, [])
+  assert.ok(audit.gaps.some((gap) => gap.includes("10-2-0")))
+  assert.ok(audit.gaps.some((gap) => gap.includes("supports neither")))
+  assert.ok(audit.gaps.some((gap) => gap.includes("61") && gap.includes("60")))
+  assert.ok(audit.gaps.some((gap) => gap.includes("Spitfires")))
+  assert.ok(audit.gaps.some((gap) => gap.includes("assists are unknown")))
+  assert.ok(audit.gaps.some((gap) => gap.includes("Marek T.") && gap.includes("Jack P.")))
+
+  assert.match(html, /id="house-log"/)
+  assert.match(html, /8–2–0/)
+  assert.match(html, /U11-P1/)
+  assert.match(html, /Lightning 3 @ Stars 12/)
+  assert.match(html, /Periods: Stars 3–3–6, Lightning 0–1–2/)
+  assert.match(html, /assists unknown/)
+  assert.match(html, /Goalie unknown/)
+  assert.match(html, /Shots not recorded/)
+  assert.match(html, /player unknown/)
+  assert.match(html, /data\/u11-house-2026-27\.json/)
+  assert.doesNotMatch(html, /0 assists/)
+  assert.doesNotMatch(html, /GWG|SHG|PPG/)
+  assert.doesNotMatch(selectHtml, /id="house-log"/)
+  assert.doesNotMatch(selectHtml, /U11-P1/)
+  assert.doesNotMatch(selectHtml, /Will B\./)
+  assert.doesNotMatch(filledHtml, /id="house-log"/)
+
+  const houseDomAgain = openStats(html)
+  const goal = (clock: string) =>
+    houseDomAgain.window.document.querySelector(`.log-goal[data-clock="${clock}"]`) as HTMLElement
+  for (const clock of ["09:17", "12:47", "11:56"]) assert.equal(goal(clock).getAttribute("data-scorer"), "Will B.")
+  for (const clock of ["07:40", "03:59"]) assert.equal(goal(clock).getAttribute("data-scorer"), "Knox M.")
+  for (const clock of ["06:08", "14:16"]) assert.equal(goal(clock).getAttribute("data-scorer"), "Annika H.")
+  for (const clock of ["07:59", "09:05", "08:52", "00:52", "00:37"]) {
+    const row = goal(clock)
+    assert.equal(row.getAttribute("data-scorer"), "")
+    assert.equal(row.getAttribute("data-team"), "Stars")
+    assert.match(row.textContent || "", /scorer not confirmed/)
+  }
+  for (const clock of ["05:11", "07:42", "03:02"]) {
+    const row = goal(clock)
+    assert.equal(row.getAttribute("data-team"), "Lightning")
+    assert.equal(row.getAttribute("data-scorer"), "")
+    assert.match(row.textContent || "", /scorer not recorded/)
+    assert.doesNotMatch(row.textContent || "", /scorer not confirmed/)
+  }
+  const unmatched = houseDomAgain.window.document.querySelector("#unmatched-scorers")?.textContent || ""
+  for (const name of ["Xavier G.", "Marek T.", "Carson D.", "Jack E.", "Jack P."]) assert.match(unmatched, new RegExp(name.replace(".", "\\.")))
+  for (const clock of ["07:59", "09:05", "08:52", "00:52", "00:37"]) {
+    assert.doesNotMatch(goal(clock).textContent || "", /Xavier G\.|Marek T\.|Carson D\.|Jack E\.|Jack P\./)
+  }
+  assert.equal(houseDomAgain.window.document.querySelectorAll(".log-pen").length, 3)
+  assert.match(houseDomAgain.window.document.querySelector(".log-game")?.textContent || "", /6 penalty minutes/)
+  const playoffTeams = [...houseDomAgain.window.document.querySelectorAll("#playoff-standings tbody tr")].map(
+    (row) => row.getAttribute("data-team")
+  )
+  assert.deepEqual(playoffTeams, ["Falcons", "Stars", "Lightning", "Spitfires", "Hurricanes", "Mustangs", "Top Guns"])
+  const starsPlayoff = houseDomAgain.window.document.querySelector('#playoff-standings tr[data-team="Stars"]')?.textContent || ""
+  assert.match(starsPlayoff, /1–0–0/)
+  assert.match(starsPlayoff, /12/)
+  const spitfires = houseDomAgain.window.document.querySelector('#playoff-standings tr[data-team="Spitfires"]')?.textContent || ""
+  assert.match(spitfires, /—/)
+  const upcoming = [...houseDomAgain.window.document.querySelectorAll("#playoff-upcoming li")].map(
+    (row) => `${row.getAttribute("data-date")}|${row.getAttribute("data-ha")}|${row.getAttribute("data-opponent")}`
+  )
+  assert.deepEqual(upcoming, [
+    "2026-12-14|@|Hurricanes",
+    "2026-12-21|vs|Spitfires",
+    "2027-01-07|vs|Falcons",
+    "2027-01-08|@|Mustangs",
+    "2027-01-15|@|Top Guns",
+    "2027-01-21|vs|Hurricanes",
+    "2027-01-25|@|Spitfires",
+    "2027-01-26|@|Lightning",
+    "2027-02-05|@|Falcons",
+    "2027-02-11|vs|Mustangs",
+    "2027-02-15|vs|Top Guns",
+  ])
+  assert.match(html, /Mon Dec 7, 6:00 PM ET/)
+  assert.match(html, /Mon Dec 14, 6:00 PM ET @ Hurricanes/)
+  houseDomAgain.window.close()
+
+  const jerseySql = fs.readFileSync(new URL("../db/migrations/014_stars_jersey_numbers.sql", import.meta.url), "utf8")
+  assert.match(jerseySql, /team_id = 'stars'/)
+  assert.doesNotMatch(jerseySql, /team_id = 'select'/)
+  const assigned = [...jerseySql.matchAll(/\('([a-z]+)', '([A-Z])', (\d+)\)/g)].map((match) => [
+    match[1],
+    match[2],
+    Number(match[3]),
+  ])
+  assert.deepEqual(assigned, [
+    ["will", "B", 3],
+    ["william", "B", 3],
+    ["knox", "M", 4],
+    ["jack", "E", 6],
+    ["annika", "H", 8],
+    ["xavier", "G", 10],
+    ["carson", "D", 16],
+  ])
 
   console.log("stats u11 ok")
 }
