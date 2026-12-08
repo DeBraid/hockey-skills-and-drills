@@ -467,6 +467,7 @@ function shell(title: string, body: string, admin: boolean, team?: Team): string
         </span>
       ${brandEnd}
       ${nav}
+      <a class="lineups-nav" data-lineups-nav href="/lineups/"${admin ? ' aria-current="page"' : ""}>Lineups</a>
     </div>
   </header>
 ${body}

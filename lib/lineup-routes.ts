@@ -1,6 +1,7 @@
 import { isAdmin, notFound } from "./admin.js"
 import { isAdminEmail } from "./admins.js"
 import { readSession, type AccountUser } from "./auth.js"
+import { resolvePublicUrl } from "./base-path.js"
 import { logEvent } from "./events.js"
 import { clientIp, json } from "./http.js"
 import {
@@ -45,9 +46,12 @@ import {
 } from "./teams.js"
 import { originAllowed } from "./routes.js"
 
-// Lineups, rosters, and team APIs are private to that team's coaches.
-// Anyone else, signed in or not, gets a plain 404. The read-only share link
-// (/lineups/v/<token>) is the only public page. ADMIN_EMAILS is not a bypass.
+// Lineups, rosters, and team APIs are sign-in only, and private to that
+// team's coaches. A signed-out visit to the teams or rosters front door
+// goes to the account page. Every other private route is a plain 404,
+// including for a signed-in coach who is not on that team. The read-only
+// share link (/lineups/v/<token>) is the only public lineup page.
+// ADMIN_EMAILS is not a bypass.
 
 const MAX_BODY = 16 * 1024
 const ID_RE = /^[0-9a-f-]{36}$/i
@@ -112,6 +116,9 @@ export async function handleLineups(request: Request): Promise<Response> {
     const user = await readSession(request)
     if (!user?.id) {
       if (route === "join") return await joinPage(request, token, null)
+      if ((route === "teams" || route === "rosters") && (request.method === "GET" || request.method === "HEAD")) {
+        return signInForLineups(request, route === "rosters" ? "/lineups/rosters/" : "/lineups/")
+      }
       return notFound()
     }
     if (isAdmin(user)) await claimLegacyTeams(user.id)
@@ -360,6 +367,13 @@ function privateHeaders(type = "text/html; charset=utf-8"): Record<string, strin
     "x-robots-tag": "noindex, nofollow",
     "referrer-policy": "no-referrer",
   }
+}
+
+function signInForLineups(request: Request, nextPath: string): Response {
+  const pub = resolvePublicUrl(request)
+  const next = `${pub.basePath}${nextPath}`
+  const location = `${pub.basePath}/account/?next=${encodeURIComponent(next)}&for=lineups`
+  return redirect(location, 302)
 }
 
 function redirect(location: string, status = 308): Response {

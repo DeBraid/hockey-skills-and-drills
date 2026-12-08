@@ -175,6 +175,8 @@ Do not point `hockey.derekbraid.com` at this repo’s Pages site. The domain sta
 
 **Google says redirect_uri mismatch.** Copy the URI from the Google error and add it under Authorized redirect URIs. The two you want are listed in step 3. No trailing slash.
 
+**No email field on the sign-in page.** `/api/health` reports `"email": false` until both a Resend key and a from address are set. Set `RESEND_API_KEY` (or the older name `AUTH_RESEND_KEY`, not both) and `EMAIL_FROM`, then redeploy. Do not set `EMAIL_DELIVERY`. The form stays hidden until health reports `"email": true`.
+
 **The email never arrives.** In Resend, the domain must say Verified, and `EMAIL_FROM` must use that domain. Check spam. Resend’s logs show whether the message was sent.
 
 **Google sign-in shows a Vercel “404: NOT_FOUND”.** Redeploy from the latest `main`. This repo’s `vercel.json` sends `/api/auth/…` to the sign-in function. Do not remove those rules.

@@ -286,25 +286,48 @@ async function sendMagicLink(params: {
     throw new Error("Email sign-in is not configured")
   }
   const apiKey = provider.apiKey || resendApiKey()
-  const from = provider.from || process.env.EMAIL_FROM
+  const from = (provider.from || process.env.EMAIL_FROM || "").trim()
   if (!apiKey || !from) throw new Error("Email sign-in is not configured")
+  const message = magicLinkMessage(url)
+  const headers: Record<string, string> = {
+    Authorization: `Bearer ${apiKey}`,
+    "Content-Type": "application/json",
+  }
+  const idempotencyKey = magicLinkIdempotencyKey(url)
+  if (idempotencyKey) headers["Idempotency-Key"] = idempotencyKey
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    },
+    headers,
     body: JSON.stringify({
       from,
       to,
-      subject: "Sign in to Hockey Skills & Drills",
-      text: `Use this link to sign in. It expires in 24 hours.\n\n${url}\n`,
-      html: `<p>Use this link to sign in to Hockey Skills &amp; Drills. It expires in 24 hours.</p><p><a href="${escapeHtml(url)}">Sign in</a></p>`,
+      subject: message.subject,
+      text: message.text,
+      html: message.html,
     }),
   })
   if (!response.ok) {
-    console.error("Resend error", await response.text())
+    console.error("Resend error", response.status, await response.text())
     throw new Error("Could not send the sign-in email")
+  }
+}
+
+export function magicLinkMessage(url: string): { subject: string; text: string; html: string } {
+  const safeUrl = escapeHtml(url)
+  return {
+    subject: "Your Hockey Skills & Drills link",
+    text: `Use this link to create your free account or sign in. It works if you are new and if you have been here before. It expires in 24 hours.\n\n${url}\n\nIf you did not ask for this email, you can ignore it.\n`,
+    html: `<p>Use this link to create your free account or sign in to Hockey Skills &amp; Drills. It works if you are new and if you have been here before. It expires in 24 hours.</p><p><a href="${safeUrl}">Create your account or sign in</a></p><p>If you did not ask for this email, you can ignore it.</p>`,
+  }
+}
+
+function magicLinkIdempotencyKey(url: string): string {
+  try {
+    const token = new URL(url).searchParams.get("token") || ""
+    const clean = token.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 200)
+    return clean ? `magic-link/${clean}` : ""
+  } catch {
+    return ""
   }
 }
 

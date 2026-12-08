@@ -2322,6 +2322,45 @@
     return url.href;
   }
 
+  function lineupsSignInHref() {
+    var url = new URL("account/", rootUrl);
+    url.searchParams.set("next", new URL("lineups/", rootUrl).pathname);
+    url.searchParams.set("for", "lineups");
+    return url.href;
+  }
+
+  function lineupsEntryHref() {
+    if (accountState.enabled && accountState.user) return new URL("lineups/", rootUrl).href;
+    return lineupsSignInHref();
+  }
+
+  function onLineupsPage() {
+    return /\/lineups(\/|$)/.test(window.location.pathname);
+  }
+
+  function wantsLineups() {
+    var params = new URLSearchParams(window.location.search);
+    if (params.get("for") === "lineups") return true;
+    var next = params.get("next");
+    if (!next) return false;
+    try {
+      var url = new URL(next, rootUrl);
+      if (url.origin !== rootUrl.origin) return false;
+      return /\/lineups(\/|$)/.test(url.pathname);
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function renderLineupsNav() {
+    if (!accountState.enabled) return;
+    var href = lineupsEntryHref();
+    document.querySelectorAll("[data-lineups-nav]").forEach(function (link) {
+      link.href = href;
+      if (onLineupsPage()) link.setAttribute("aria-current", "page");
+    });
+  }
+
   function safeNext() {
     var next = new URLSearchParams(window.location.search).get("next");
     var fallback = new URL("account/", rootUrl).href;
@@ -2471,6 +2510,7 @@
     }).then(function () {
       accountState.ready = true;
       renderAccountSlot();
+      renderLineupsNav();
       accountReady.forEach(function (fn) { fn(accountState); });
       accountReady = [];
     });
@@ -2571,9 +2611,10 @@
     }
   }
 
-  // Menu (hamburger at every width): Drills, Plans, Feedback, and (any
-  // signed-in coach) Lineups and Rosters. Stats and Admin stay limited to
-  // ADMIN_EMAILS, the same server-side gate those pages already use.
+  // Menu (hamburger at every width): Drills, Plans, Lineups, Feedback, and
+  // (any signed-in coach) Rosters. The Lineups control in the header is the
+  // prominent one. Stats and Admin stay limited to ADMIN_EMAILS, the same
+  // server-side gate those pages already use.
   function initMobileMenu() {
     var inner = document.querySelector(".site-header .header-inner");
     if (!inner || inner.querySelector(".menu-btn")) return;
@@ -2610,6 +2651,9 @@
     var feedbackItem = item("Feedback", new URL("feedback/", rootUrl).href);
     var feedbackAnchor = feedbackItem.querySelector("a");
     if (feedbackAnchor && onFeedbackPage()) feedbackAnchor.setAttribute("aria-current", "page");
+    var lineupsItem = item("Lineups", lineupsSignInHref(), feedbackItem);
+    var lineupsAnchor = lineupsItem.querySelector("a");
+    if (lineupsAnchor) lineupsAnchor.setAttribute("data-lineups-nav", "");
     inner.appendChild(btn);
     inner.appendChild(panel);
     function setOpen(open) {
@@ -2645,7 +2689,6 @@
       }
       foot.appendChild(a);
       if (!state.user) return;
-      item("Lineups", new URL("lineups/", rootUrl).href);
       item("Rosters", new URL("lineups/rosters/", rootUrl).href);
       fetch(new URL("admin/", rootUrl).href, { method: "HEAD", credentials: "same-origin" }).then(function (res) {
         if (!res.ok) return;
@@ -2929,11 +2972,15 @@
             if (status) status.textContent = String(data.error).slice(0, 200);
             return;
           }
-          if (data.url && data.url.indexOf("verify-request") === -1 && data.url.indexOf("error=") !== -1) {
-            if (status) status.textContent = "Could not send the sign-in email.";
+          if (!data || !data.url || (data.url.indexOf("verify-request") === -1 && data.url.indexOf("error=") !== -1)) {
+            if (status) status.textContent = "Could not send that email. Check the address and try again.";
             return;
           }
-          if (status) status.textContent = "Check your email for a sign-in link.";
+          if (status) {
+            status.textContent = wantsLineups()
+              ? "Check your email for a link. It creates your free account or signs you in, then opens your teams."
+              : "Check your email for a link. It creates your free account or signs you in.";
+          }
         }, function () {
           if (submit) submit.disabled = false;
           if (status) status.textContent = "Could not reach sign-in. Try again.";
@@ -2985,6 +3032,7 @@
     whenAccountReady(function () {
       var error = new URLSearchParams(window.location.search).get("error");
       if (error && status) status.textContent = signInError(error);
+      if (!accountState.user && wantsLineups()) applyLineupPrompt();
       if (!accountState.enabled) {
         if (unavailable) unavailable.hidden = false;
         outgoing.hidden = true;
@@ -2997,6 +3045,8 @@
         incoming.hidden = true;
         if (googleBtn) googleBtn.hidden = !accountState.google;
         if (emailForm) emailForm.hidden = !accountState.email;
+        var or = document.getElementById("account-or");
+        if (or) or.hidden = !(accountState.google && accountState.email);
         return;
       }
       var next = new URLSearchParams(window.location.search).get("next");
@@ -3014,6 +3064,20 @@
       maybeOfferAccountImport();
       loadAccountPlans();
     });
+
+    function applyLineupPrompt() {
+      var title = document.getElementById("account-title");
+      var intro = document.getElementById("account-intro");
+      var unavailableText = document.getElementById("account-unavailable-text");
+      if (title) title.textContent = "Lineups need a free account";
+      if (intro) {
+        intro.textContent = "Create one or sign in below, and you'll go straight to your teams. It is free. You can still build a practice plan in this browser with no account.";
+      }
+      document.title = "Lineups · Hockey Skills & Drills";
+      if (unavailableText) {
+        unavailableText.textContent = "Lineups need a free account, and accounts are not available on this copy of the site. You can still build a practice plan in this browser.";
+      }
+    }
 
     function maybeOfferAccountImport() {
       if (!importBanner || !accountState.user) return;

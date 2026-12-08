@@ -136,8 +136,8 @@ a:hover {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.6rem 1rem;
+  flex-wrap: nowrap;
+  gap: 0.6rem 0.75rem;
   min-height: 4.25rem;
   padding: 0.75rem 0;
 }
@@ -169,6 +169,7 @@ a:hover {
 .brand-name {
   font-weight: 700;
   letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
 }
 
 .mark {
@@ -1046,7 +1047,40 @@ main {
   font-weight: 600;
 }
 
-.account-methods,
+.account-methods {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.75rem;
+  max-width: 24rem;
+  margin-top: 1rem;
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.account-methods .btn {
+  width: 100%;
+}
+
+#account-email {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.account-or {
+  margin: 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 .account-footer-actions {
   margin-top: 1rem;
 }
@@ -2170,9 +2204,47 @@ main.practice-page {
 /* Site menu (all widths) (built by js/site.js; never on share views or print) */
 .header-inner { position: relative; }
 .header-actions { display: none; }
+.lineups-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0.35rem 0.95rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--red);
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.95rem;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.22);
+}
+
+.lineups-nav:hover,
+.lineups-nav:focus-visible {
+  background: #a50d26;
+  color: #fff;
+  text-decoration: none;
+}
+
+.lineups-nav:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.lineups-nav[aria-current="page"] {
+  box-shadow: 0 0 0 2px #fff;
+}
+
 .menu-btn {
   display: inline-flex; flex-direction: column; justify-content: center; gap: 5px;
-  width: 44px; height: 44px; margin-left: auto; padding: 0 10px;
+  width: 44px; height: 44px; margin-left: 0.45rem; padding: 0 10px;
   background: transparent; border: 1px solid rgba(255,255,255,.35); border-radius: 10px; cursor: pointer;
 }
 .menu-btn span { display: block; height: 2px; background: var(--header-ink); border-radius: 2px; }
@@ -2193,7 +2265,7 @@ main.practice-page {
 .menu-foot { border-top: 1px solid rgba(255,255,255,.2); margin-top: .3rem; padding-top: .3rem; }
 .menu-foot:empty { display: none; }
 .menu-auth { font-size: .85rem; font-weight: 600; opacity: .85; min-height: 36px; }
-@media print { .menu-btn, .menu-panel { display: none !important; } }
+@media print { .menu-btn, .menu-panel, .lineups-nav { display: none !important; } }
 
 .diagram + .diagram {
   margin-top: 1rem;
