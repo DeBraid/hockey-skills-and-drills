@@ -203,7 +203,8 @@ async function page(
   url: string,
   session: unknown,
   calls: string[],
-  storage?: Record<string, string>
+  storage?: Record<string, string>,
+  health?: { email?: boolean; google?: boolean }
 ): Promise<JSDOM> {
   const virtualConsole = new VirtualConsole()
   const errors: string[] = []
@@ -249,7 +250,12 @@ async function page(
         if (target.includes("/api/plans") && method !== "GET") writes.push({ method, url: target, body: parsed })
         if (target.endsWith("/api/health")) {
           if (session === "down") return jsonResponse({ ok: false }, 404)
-          return jsonResponse({ ok: true, accounts: true, google: true, email: true })
+          return jsonResponse({
+            ok: true,
+            accounts: true,
+            google: health?.google !== false,
+            email: health?.email !== false,
+          })
         }
         if (target.endsWith("/api/auth/session")) {
           return jsonResponse(session && session !== "down" ? { user: session } : null)
@@ -395,15 +401,25 @@ async function main(): Promise<void> {
   assert.match(home, /data-welcome-dismiss/)
   assert.match(home, /Set up your team/)
   assert.match(home, /href="account\/\?next=\/lineups\/">Sign in, create your team and add players</)
+  assert.match(home, /class="lineups-nav"/)
+  assert.match(home, /data-lineups-nav/)
+  assert.match(home, /href="account\/\?next=\/lineups\/&amp;for=lineups">Lineups</)
+  const drillPage = fs.readFileSync(path.join(root, "drills/cone-weave/index.html"), "utf8")
+  assert.match(drillPage, /href="\.\.\/\.\.\/account\/\?next=\/lineups\/&amp;for=lineups">Lineups</)
   const planHtml = fs.readFileSync(path.join(root, "plan/index.html"), "utf8")
   assert.match(planHtml, /id="plan-save" hidden/)
   assert.match(planHtml, /id="plan-share">Share/)
+  assert.match(planHtml, /href="\.\.\/account\/\?next=\/lineups\/&amp;for=lineups">Lineups</)
   assert.doesNotMatch(planHtml, /index\.html/)
   assert.match(planHtml, /"page": "\.\.\/drills\/cone-weave\/"/)
   const accountHtml = fs.readFileSync(path.join(root, "account/index.html"), "utf8")
   assert.doesNotMatch(accountHtml, /index\.html/)
   assert.match(accountHtml, /Privacy/)
   assert.match(accountHtml, /id="account-delete"/)
+  assert.match(accountHtml, /id="account-title"/)
+  assert.match(accountHtml, /id="account-email-hint"/)
+  assert.match(accountHtml, /Email me a link/)
+  assert.match(accountHtml, /New here or coming back/)
   for (const banned of ["package.json", "lib/auth.ts", "db/migrations/001_init.sql", ".env", "api/health.ts", "scripts/build_site.py", "drills.json"]) {
     assert.equal(fs.existsSync(path.join(root, "public", banned)), false, banned)
   }
@@ -1008,6 +1024,7 @@ async function main(): Promise<void> {
       assert.equal(publicView.status, 200)
       const publicHtml = await publicView.text()
       assert.ok(publicHtml.includes(createdBody.lineup.title))
+      assert.match(publicHtml, /class="lineups-nav" data-lineups-nav href="\/lineups\/">Lineups</)
       assert.doesNotMatch(publicHtml, /id="lu-add"|id="lu-game"|Skater/)
       const missingShare = await lineupRequest(null, "__lu=view&__t=not-a-real-token-value-here")
       assert.equal(missingShare.status, 404)
@@ -1019,7 +1036,14 @@ async function main(): Promise<void> {
     }
     // Any signed-in coach can own a team. Non-members get 404. Share links stay public.
     const { handleLineups: teamRoutes } = await import("../lib/lineup-routes.js")
-    const { emailReady } = await import("../lib/auth.js")
+    const { emailReady, magicLinkMessage } = await import("../lib/auth.js")
+    const mail = magicLinkMessage(
+      "https://hockey.derekbraid.com/api/auth/callback/resend?callbackUrl=%2Flineups%2F&token=abc&email=coach%40example.com"
+    )
+    assert.match(mail.subject, /Hockey Skills & Drills/)
+    assert.match(mail.text, /create your free account or sign in/i)
+    assert.match(mail.html, /create your free account or sign in/i)
+    assert.match(mail.html, /callbackUrl=%2Flineups%2F&amp;token=abc&amp;email=/)
     const teamRequest = (jar: CookieJar | null, query: string, method = "GET", body?: unknown) =>
       teamRoutes(
         new Request(`${origin}/api/lineups?${query}`, {
@@ -1035,7 +1059,28 @@ async function main(): Promise<void> {
     const freshCoach = await signIn(origin, "coach-d@example.com")
     const emptyTeams = await teamRequest(freshCoach, "__lu=teams")
     assert.equal(emptyTeams.status, 200)
-    assert.match(await emptyTeams.text(), /Create your first team/)
+    const emptyHtml = await emptyTeams.text()
+    assert.match(emptyHtml, /Create your first team/)
+    assert.match(emptyHtml, /class="lineups-nav"/)
+    const unsignedTeams = await teamRequest(null, "__lu=teams")
+    assert.equal(unsignedTeams.status, 302)
+    assert.equal(unsignedTeams.headers.get("location"), "/account/?next=%2Flineups%2F&for=lineups")
+    assert.match(unsignedTeams.headers.get("cache-control") || "", /no-store/)
+    const unsignedRosters = await teamRequest(null, "__lu=rosters")
+    assert.equal(unsignedRosters.status, 302)
+    assert.equal(unsignedRosters.headers.get("location"), "/account/?next=%2Flineups%2Frosters%2F&for=lineups")
+    assert.equal((await teamRequest(null, "__lu=api-my-teams")).status, 404)
+    assert.equal((await teamRequest(null, "__lu=teams", "POST", {})).status, 404)
+    assert.equal((await teamRequest(null, "__lu=list&__team=stars")).status, 404)
+    process.env.BASE_PATH = "/hockey-skills-and-drills"
+    process.env.CANONICAL_HOST = "127.0.0.1"
+    const basedTeams = await teamRequest(null, "__lu=teams")
+    assert.equal(
+      basedTeams.headers.get("location"),
+      "/hockey-skills-and-drills/account/?next=%2Fhockey-skills-and-drills%2Flineups%2F&for=lineups"
+    )
+    delete process.env.BASE_PATH
+    delete process.env.CANONICAL_HOST
     const createdTeam = await teamRequest(coachB, "__lu=api-my-teams", "POST", {
       name: "River Otters",
       ageGroup: "U11",
@@ -1366,6 +1411,18 @@ async function main(): Promise<void> {
     assert.ok(plansMenu)
     assert.match(plansMenu.href, /\/hockey-skills-and-drills\/plans\/$/)
     assert.doesNotMatch(plansMenu.href, /\/plan\/$/)
+    const lineupsNav = signedOut.window.document.querySelector("a.lineups-nav") as HTMLAnchorElement
+    assert.ok(lineupsNav)
+    assert.equal(lineupsNav.textContent, "Lineups")
+    const lineupsTarget = decodeURIComponent(lineupsNav.href)
+    assert.match(lineupsTarget, /\/hockey-skills-and-drills\/account\/\?/)
+    assert.match(lineupsTarget, /for=lineups/)
+    assert.match(lineupsTarget, /\/hockey-skills-and-drills\/lineups\/?/)
+    const menuLineups = [...signedOut.window.document.querySelectorAll("#site-menu a")].find(
+      (link) => link.textContent === "Lineups"
+    ) as HTMLAnchorElement | undefined
+    assert.ok(menuLineups)
+    assert.match(decodeURIComponent(menuLineups.href), /for=lineups/)
     assert.ok(signedOutCalls.some((url) => url.endsWith("/hockey-skills-and-drills/api/health")))
     assert.ok(signedOutCalls.some((url) => url.endsWith("/hockey-skills-and-drills/api/event")))
     assert.equal(absentCalls.some((url) => url.includes("/api/event")), false)
@@ -1400,6 +1457,9 @@ async function main(): Promise<void> {
     })
     await waitFor(() => signedIn.window.document.body.textContent?.includes("Derek") === true)
     assert.match(signedIn.window.document.body.textContent || "", /My plans/)
+    const signedInLineups = signedIn.window.document.querySelector("a.lineups-nav") as HTMLAnchorElement
+    assert.match(signedInLineups.href, /\/lineups\/$/)
+    assert.doesNotMatch(signedInLineups.href, /for=lineups/)
     assert.equal(signedIn.window.document.getElementById("plan-import")?.hidden, false)
     assert.equal(signedIn.window.document.getElementById("plan-save")?.hidden, false)
     signedIn.window.document.getElementById("plan-save-btn")?.dispatchEvent(new signedIn.window.Event("click"))
@@ -1407,6 +1467,9 @@ async function main(): Promise<void> {
     signedIn.window.close()
 
     const signedOutPlan = await page(planHtml, `${origin}/plan/index.html`, null, [])
+    await waitFor(() => signedOutPlan.window.document.querySelector("a.lineups-nav")?.getAttribute("href")?.includes("for=lineups") === true)
+    assert.match(decodeURIComponent((signedOutPlan.window.document.querySelector("a.lineups-nav") as HTMLAnchorElement).href), /\/account\/\?/)
+    assert.equal(signedOutPlan.window.document.getElementById("plan-list")?.hidden, false)
     assert.equal(signedOutPlan.window.document.getElementById("plan-save")?.hidden, false)
     signedOutPlan.window.document.getElementById("plan-save-btn")?.dispatchEvent(new signedOutPlan.window.Event("click"))
     assert.equal(signedOutPlan.window.document.getElementById("plan-signin")?.hidden, false)
@@ -1422,6 +1485,40 @@ async function main(): Promise<void> {
     assert.equal(accountDown.window.document.getElementById("account-out")?.hidden, true)
     assert.equal(accountDown.window.document.querySelector("[data-account-slot]")?.hasAttribute("hidden"), true)
     accountDown.window.close()
+
+    const lineupPrompt = await page(accountHtml, `${origin}/account/index.html?for=lineups&next=/lineups/`, null, [])
+    await waitFor(() => lineupPrompt.window.document.getElementById("account-out")?.hidden === false)
+    assert.equal(lineupPrompt.window.document.getElementById("account-title")?.textContent, "Lineups need a free account")
+    assert.match(lineupPrompt.window.document.getElementById("account-intro")?.textContent || "", /go straight to your teams/)
+    assert.match(lineupPrompt.window.document.getElementById("account-intro")?.textContent || "", /practice plan/)
+    assert.equal(lineupPrompt.window.document.getElementById("account-google")?.hidden, false)
+    assert.equal(lineupPrompt.window.document.getElementById("account-email")?.hidden, false)
+    assert.equal(lineupPrompt.window.document.getElementById("account-or")?.hidden, false)
+    assert.match(lineupPrompt.window.document.getElementById("account-email-hint")?.textContent || "", /New here or coming back/)
+    assert.equal(lineupPrompt.window.document.querySelector("#account-email button")?.textContent, "Email me a link")
+    lineupPrompt.window.close()
+
+    const emailOff = await page(
+      accountHtml,
+      `${origin}/account/index.html?for=lineups&next=/lineups/`,
+      null,
+      [],
+      undefined,
+      { email: false }
+    )
+    await waitFor(() => emailOff.window.document.getElementById("account-out")?.hidden === false)
+    assert.equal(emailOff.window.document.getElementById("account-google")?.hidden, false)
+    assert.equal(emailOff.window.document.getElementById("account-email")?.hidden, true)
+    assert.equal(emailOff.window.document.getElementById("account-or")?.hidden, true)
+    assert.equal(emailOff.window.document.getElementById("account-title")?.textContent, "Lineups need a free account")
+    emailOff.window.close()
+
+    const accountGuest = await page(accountHtml, `${origin}/account/index.html`, null, [])
+    await waitFor(() => accountGuest.window.document.getElementById("account-out")?.hidden === false)
+    assert.equal(accountGuest.window.document.getElementById("account-title")?.textContent, "My plans")
+    assert.equal(accountGuest.window.document.getElementById("account-email")?.hidden, false)
+    assert.match(accountGuest.window.document.getElementById("account-intro")?.textContent || "", /Create a free account or sign in/)
+    accountGuest.window.close()
 
     const plansSource = fs.readFileSync(path.join(root, "plans/index.html"), "utf8")
     const userPlans = await page(plansSource, `${origin}/plans/index.html`, user, [])
@@ -1625,10 +1722,16 @@ async function main(): Promise<void> {
     assert.ok(drillPlans)
     assert.match(drillPlans.href, /\/plans\/$/)
     assert.doesNotMatch(drillPlans.href, /\/plan\/$/)
-    assert.equal(
-      [...drillMenu.window.document.querySelectorAll("#site-menu a")].some((link) => link.textContent === "Lineups"),
-      false
-    )
+    const drillLineups = [...drillMenu.window.document.querySelectorAll("#site-menu a")].find(
+      (link) => link.textContent === "Lineups"
+    ) as HTMLAnchorElement | undefined
+    assert.ok(drillLineups)
+    assert.match(decodeURIComponent(drillLineups.href), /\/account\/\?/)
+    assert.match(decodeURIComponent(drillLineups.href), /for=lineups/)
+    assert.match(decodeURIComponent(drillLineups.href), /\/lineups\/?/)
+    const drillButton = drillMenu.window.document.querySelector("a.lineups-nav") as HTMLAnchorElement
+    assert.equal(drillButton.textContent, "Lineups")
+    assert.match(decodeURIComponent(drillButton.href), /for=lineups/)
     drillMenu.window.close()
 
     const poisoned = resolvePublicUrl(
@@ -1761,6 +1864,55 @@ async function main(): Promise<void> {
     assert.equal(hiddenLink.status, 404)
     delete process.env.VERCEL_ENV
     assert.equal(devMagicLinkEnabled(), true)
+
+    const deliveryForResend = process.env.EMAIL_DELIVERY
+    delete process.env.EMAIL_DELIVERY
+    assert.equal(devMagicLinkEnabled(), false)
+    const fetchBeforeResend = globalThis.fetch
+    const sent: { idempotencyKey: string; body: { from?: string; to?: string; subject?: string; text?: string; html?: string } }[] = []
+    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url
+      if (url === "https://api.resend.com/emails") {
+        const headers = new Headers(init?.headers)
+        sent.push({
+          idempotencyKey: headers.get("idempotency-key") || "",
+          body: JSON.parse(String(init?.body || "{}")) as { from?: string; to?: string; subject?: string; text?: string; html?: string },
+        })
+        return new Response(JSON.stringify({ id: "email_123" }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        })
+      }
+      return fetchBeforeResend(input, init)
+    }) as typeof fetch
+    try {
+      const lineupJar = new CookieJar()
+      const started = await postAuth(origin, lineupJar, "signin/resend", {
+        email: "lineup-signup@example.com",
+        callbackUrl: `${origin}/lineups/`,
+      })
+      assert.ok(started.url)
+      assert.match(started.url, /verify-request/)
+      assert.equal(sent.length, 1)
+      assert.equal(sent[0].body.from, "Hockey Skills & Drills <plans@example.com>")
+      assert.equal(sent[0].body.to, "lineup-signup@example.com")
+      assert.match(sent[0].body.subject || "", /Hockey Skills & Drills/)
+      assert.match(sent[0].body.text || "", /create your free account or sign in/i)
+      assert.match(sent[0].body.html || "", /create your free account or sign in/i)
+      assert.match(sent[0].body.html || "", /&amp;/)
+      assert.match(sent[0].idempotencyKey, /^magic-link\/[A-Za-z0-9_-]+$/)
+      const link = (sent[0].body.text || "").match(/https?:\/\/\S+/)?.[0]
+      assert.ok(link)
+      assert.match(decodeURIComponent(link), /\/lineups\/?/)
+      globalThis.fetch = fetchBeforeResend
+      const lineupSession = new CookieJar()
+      const landed = await finalUrl(lineupSession, link)
+      assert.match(new URL(landed).pathname, /\/lineups\/?$/)
+      assert.ok(lineupSession.names().some((name) => name.includes("session-token")))
+    } finally {
+      globalThis.fetch = fetchBeforeResend
+      process.env.EMAIL_DELIVERY = deliveryForResend
+    }
 
     let limited = 0
     for (let attempt = 0; attempt < 6; attempt += 1) {

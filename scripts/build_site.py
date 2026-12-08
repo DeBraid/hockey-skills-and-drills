@@ -406,6 +406,7 @@ def page_shell(
         <a class="plan-nav" href="{prefix}plan/">Practice plan <span data-plan-count>(0)</span></a>
         <div class="account-slot" data-account-slot hidden></div>
       </nav>
+      <a class="lineups-nav" data-lineups-nav href="{prefix}account/?next=/lineups/&amp;for=lineups">Lineups</a>
     </div>
   </header>
 {body}
@@ -1172,21 +1173,23 @@ def write_account() -> None:
     body = """  <main id="content" class="wrap-read account-page">
     <header class="drill-head">
       <p class="kicker">On-ice coaching</p>
-      <h1>My plans</h1>
-      <p class="lede" id="account-intro">Sign in to save practice plans across phones and browsers. With no account, a plan stays in this browser, and share links still work.</p>
+      <h1 id="account-title">My plans</h1>
+      <p class="lede" id="account-intro">Create a free account or sign in to save practice plans across phones and browsers. With no account, a plan stays in this browser, and share links still work.</p>
     </header>
     <div id="account-unavailable" hidden>
-      <p>Saving plans to an account is not available on this copy of the site. You can still build a practice plan in this browser.</p>
+      <p id="account-unavailable-text">Saving plans to an account is not available on this copy of the site. You can still build a practice plan in this browser.</p>
       <p><a class="btn" href="../plan/">Open the practice plan</a></p>
     </div>
     <div id="account-out" hidden>
       <div class="account-methods">
         <button class="btn primary" type="button" id="account-google" hidden>Continue with Google</button>
+        <p class="account-or" id="account-or" hidden>or</p>
         <form id="account-email" hidden>
+          <p class="plan-hint" id="account-email-hint">New here or coming back, use your email. We'll send one link to create your free account or sign in. No password.</p>
           <label class="plan-title-label" for="account-email-input">Email
-            <input id="account-email-input" type="email" autocomplete="email" inputmode="email" required placeholder="you@example.com">
+            <input id="account-email-input" name="email" type="email" autocomplete="email" inputmode="email" required placeholder="you@example.com">
           </label>
-          <button class="btn primary" type="submit">Email me a sign-in link</button>
+          <button class="btn primary" type="submit">Email me a link</button>
         </form>
       </div>
     </div>
