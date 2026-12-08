@@ -1,4 +1,11 @@
-{
+// Stars playoff log. Names are first name plus one initial.
+// Fill in later on game U11-P1:
+//   goals[].assists — null means unknown, not zero. An array of public names means known. [] means unassisted.
+//   goals[].scorer — null on five Stars goals until the clock is matched, then remove that name from unmatched_scorers.
+//   penalties[].player and goalie — null until known.
+//   playoff_standings Spitfires gf and ga — null until that score is known.
+
+export const houseLogData = {
   "season": "2026-27",
   "team": "Stars",
   "points_for_a_win": 2,
@@ -84,3 +91,4 @@
     { "date": "2027-02-15", "time": "18:00", "ha": "vs", "opponent": "Top Guns" }
   ]
 }
+

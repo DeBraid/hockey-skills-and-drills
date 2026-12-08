@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import fs from "node:fs"
 import { JSDOM } from "jsdom"
 import adminHandler from "../api/admin.js"
-import { houseLogAudit } from "../lib/u11-house-games.js"
+import { houseLog, houseLogAudit, playoffSkaterTotals } from "../lib/u11-house-games.js"
 import {
   handleStatsHub,
   handleU11SelectStats,
@@ -331,7 +331,7 @@ async function main(): Promise<void> {
   assert.match(html, /Goalie unknown/)
   assert.match(html, /Shots not recorded/)
   assert.match(html, /player unknown/)
-  assert.match(html, /data\/u11-house-2026-27\.json/)
+  assert.match(html, /lib\/u11-house-2026-27\.ts/)
   assert.doesNotMatch(html, /0 assists/)
   assert.doesNotMatch(html, /GWG|SHG|PPG/)
   assert.doesNotMatch(selectHtml, /id="house-log"/)
@@ -369,6 +369,49 @@ async function main(): Promise<void> {
     (row) => row.getAttribute("data-team")
   )
   assert.deepEqual(playoffTeams, ["Falcons", "Stars", "Lightning", "Spitfires", "Hurricanes", "Mustangs", "Top Guns"])
+  const tally = playoffSkaterTotals()
+  assert.deepEqual(
+    tally.map((row) => [row.name, row.gp, row.g, row.a, row.pts]),
+    [
+      ["Will B.", 1, 3, null, null],
+      ["Annika H.", 1, 2, null, null],
+      ["Knox M.", 1, 2, null, null],
+      ["Xavier G.", 1, 1, null, null],
+      ["Marek T.", 1, 1, null, null],
+      ["Carson D.", 1, 1, null, null],
+      ["Jack E.", 1, 1, null, null],
+      ["Jack P.", 1, 1, null, null],
+    ]
+  )
+  assert.equal(tally.reduce((sum, row) => sum + row.g, 0), 12)
+  const shown = [...houseDomAgain.window.document.querySelectorAll("#playoff-skaters tbody tr")].map((row) => ({
+    name: row.getAttribute("data-name"),
+    g: row.querySelector(".log-g")?.textContent,
+    a: row.querySelector(".log-a")?.textContent,
+    pts: row.querySelector(".log-pts")?.textContent,
+  }))
+  assert.deepEqual(
+    shown.map((row) => row.name),
+    tally.map((row) => row.name)
+  )
+  assert.deepEqual(shown.map((row) => row.g), ["3", "2", "2", "1", "1", "1", "1", "1"])
+  for (const row of shown) {
+    assert.equal(row.a, "—")
+    assert.equal(row.pts, "—")
+    assert.notEqual(row.a, "0")
+  }
+  assert.doesNotMatch(selectHtml, /id="playoff-skaters"/)
+  const filled = structuredClone(houseLog())
+  for (const game of filled.games) {
+    for (const goal of game.goals) {
+      goal.assists = goal.scorer === "Will B." && goal.clock === "09:17" ? ["Knox M."] : []
+    }
+  }
+  const filledTotals = playoffSkaterTotals(filled)
+  assert.equal(filledTotals.find((row) => row.name === "Will B.")?.a, 0)
+  assert.equal(filledTotals.find((row) => row.name === "Will B.")?.pts, 3)
+  assert.equal(filledTotals.find((row) => row.name === "Knox M.")?.a, 1)
+  assert.equal(filledTotals.find((row) => row.name === "Knox M.")?.pts, 3)
   const starsPlayoff = houseDomAgain.window.document.querySelector('#playoff-standings tr[data-team="Stars"]')?.textContent || ""
   assert.match(starsPlayoff, /1–0–0/)
   assert.match(starsPlayoff, /12/)

@@ -7,7 +7,7 @@
 // shots: null means not recorded.
 // goalie / penalty player / goal scorer: null means unknown.
 
-import raw from "../data/u11-house-2026-27.json" with { type: "json" }
+import { houseLogData } from "./u11-house-2026-27.js"
 
 const PUBLIC_NAME = /^[A-Z][a-z]+ [A-Z]\.$/
 const CLOCK = /^\d{2}:\d{2}$/
@@ -86,7 +86,7 @@ export interface HouseAudit {
   gaps: string[]
 }
 
-const log = raw as HouseLog
+const log = houseLogData as HouseLog
 
 export function houseLog(): HouseLog {
   return log
@@ -332,6 +332,89 @@ function goalsCell(value: number | null): string {
   return value === null ? "—" : String(value)
 }
 
+export interface PlayoffSkaterTotal {
+  name: string
+  number: number | null
+  gp: number
+  g: number
+  a: number | null
+  pts: number | null
+}
+
+function clockSeconds(clock: string): number {
+  const match = clock.match(/^(\d+):(\d{2})$/)
+  if (!match) return 0
+  return Number(match[1]) * 60 + Number(match[2])
+}
+
+// Playoff goals and assists for the focus team, from the log only.
+// While any goal still has assists: null, every A and PTS stays null so unknown is never shown as zero.
+export function playoffSkaterTotals(data: HouseLog = log): PlayoffSkaterTotal[] {
+  const focus = data.team
+  const games = data.games.filter((game) => game.phase === "playoff")
+  const assistsKnown = games.every((game) => game.goals.every((goal) => Array.isArray(goal.assists)))
+  const rows = new Map<
+    string,
+    { g: number; a: number; games: Set<string>; period: number; clock: number; order: number }
+  >()
+  let order = 0
+  const touch = (name: string) => {
+    let row = rows.get(name)
+    if (!row) {
+      row = { g: 0, a: 0, games: new Set(), period: 99, clock: -1, order: order++ }
+      rows.set(name, row)
+    }
+    return row
+  }
+  for (const game of games) {
+    for (const goal of game.goals) {
+      if (goal.team === focus && goal.scorer) {
+        const row = touch(goal.scorer)
+        row.g += 1
+        row.games.add(game.id)
+        const clock = clockSeconds(goal.clock)
+        if (goal.period < row.period || (goal.period === row.period && clock > row.clock)) {
+          row.period = goal.period
+          row.clock = clock
+        }
+      }
+      if (assistsKnown) {
+        for (const name of goal.assists || []) {
+          const row = touch(name)
+          row.a += 1
+          row.games.add(game.id)
+        }
+      }
+    }
+    for (const scorer of game.unmatched_scorers) {
+      if (scorer.team !== focus) continue
+      const row = touch(scorer.name)
+      row.g += scorer.goals
+      row.games.add(game.id)
+    }
+  }
+  return [...rows.entries()]
+    .map(([name, row]) => {
+      const a = assistsKnown ? row.a : null
+      return {
+        name,
+        number: jerseyFor(data, name),
+        gp: row.games.size,
+        g: row.g,
+        a,
+        pts: a === null ? null : row.g + a,
+      }
+    })
+    .sort((left, right) => {
+      if (right.g !== left.g) return right.g - left.g
+      const a = rows.get(left.name)!
+      const b = rows.get(right.name)!
+      if (a.period !== b.period) return a.period - b.period
+      if (a.clock !== b.clock) return b.clock - a.clock
+      return a.order - b.order
+    })
+}
+
 export function renderHouseGameLog(data: HouseLog = log): string {
   const audit = houseLogAudit(data)
   if (audit.errors.length) {
@@ -386,9 +469,23 @@ export function renderHouseGameLog(data: HouseLog = log): string {
         ${unmatchedLine}
         <ul class="log-list">${penalties}</ul>
         <p class="log-kicker">${minutes} penalty minutes on this game${takers}. ${goalie}. ${shots}.</p>
-        <p class="log-kicker">Fill in later on this game: assists on each goal (null means unknown), the scorer on each unconfirmed goal, the player on each penalty, and the goalie. File: data/u11-house-2026-27.json.</p>
+        <p class="log-kicker">Fill in later on this game: assists on each goal (null means unknown), the scorer on each unconfirmed goal, the player on each penalty, and the goalie. File: lib/u11-house-2026-27.ts.</p>
         <p class="log-kicker"><a href="${esc(game.sources.league)}" rel="noreferrer">League game page</a> · <a href="${esc(game.sources.gamesheet)}" rel="noreferrer">GameSheet</a></p>
       </article>`
+    })
+    .join("\n")
+
+  const skaterRows = playoffSkaterTotals(data)
+    .map((skater) => {
+      const assists = skater.a === null ? "—" : String(skater.a)
+      const points = skater.pts === null ? "—" : String(skater.pts)
+      return `<tr data-name="${esc(skater.name)}">
+        <td>${esc(playerLabel(data, skater.name))}</td>
+        <td>${skater.gp}</td>
+        <td class="log-g">${skater.g}</td>
+        <td class="log-a">${assists}</td>
+        <td class="log-pts">${points}</td>
+      </tr>`
     })
     .join("\n")
 
@@ -419,6 +516,18 @@ export function renderHouseGameLog(data: HouseLog = log): string {
       <p class="legend">Round robin results for the Stars. The league snapshot below keeps its own totals. Regular-season games are not in this log.</p>
     </div>
     ${games}
+    <h3 class="log-h">Stars playoff scoring</h3>
+    <p class="legend">Goals from this playoff log. A dash means assists are still unknown, so points are unknown too. Regular-season totals stay in the league snapshot.</p>
+    <div class="log-scroll">
+      <table class="log-table" id="playoff-skaters">
+        <thead>
+          <tr><th>Player</th><th>GP</th><th>G</th><th>A</th><th>PTS</th></tr>
+        </thead>
+        <tbody>
+          ${skaterRows}
+        </tbody>
+      </table>
+    </div>
     <h3 class="log-h">Playoff standings</h3>
     <p class="legend">Order is the verified league order. Points use the regular-season rule, ${data.points_for_a_win} for a win and ${data.points_for_a_tie} for a tie. A dash means the score is not in this log.</p>
     <div class="log-scroll">
