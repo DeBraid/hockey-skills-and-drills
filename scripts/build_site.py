@@ -1400,11 +1400,16 @@ def write_posts(data: dict) -> None:
     cards = []
     for post in posts:
         slug = post["slug"]
+        # Root-relative. A directory-relative "{slug}/" resolves to /{slug}/
+        # when the index is opened at /posts (no trailing slash, HTTP 200).
+        # js/site.js moves these back under a /hockey-skills-and-drills/ prefix
+        # when the page itself was loaded from that prefix.
+        post_href = f"/posts/{slug}/"
         cards.append(f"""      <article class="post-card">
         <p class="kicker">{esc(post_date_label(post["date"]))}</p>
-        <h2><a href="{slug}/">{esc(post["title"])}</a></h2>
+        <h2><a href="{post_href}">{esc(post["title"])}</a></h2>
         <p>{esc(post["summary"])}</p>
-        <p><a class="btn" href="{slug}/">Read the post</a></p>
+        <p><a class="btn" href="{post_href}">Read the post</a></p>
       </article>""")
     index_body = f"""  <main id="content" class="wrap-read posts-page">
     <header class="drill-head">
@@ -1472,7 +1477,7 @@ def write_posts(data: dict) -> None:
     <ul class="post-drill-list">
 {chr(10).join(drill_cards)}
     </ul>
-    <p><a href="../">All posts</a></p>
+    <p><a href="/posts/">All posts</a></p>
   </main>"""
         page_dir = base / slug
         page_dir.mkdir()
@@ -1595,7 +1600,16 @@ def check_output(drills: list[dict]) -> None:
     for path in files:
         text = path.read_text(encoding="utf-8")
         for url in local_targets(text):
-            target = (path.parent / url).resolve()
+            # Root-relative links (used by posts so /posts and /posts/ agree)
+            # are resolved from the site root. Every other link is relative to
+            # the file, which is what keeps a /hockey-skills-and-drills/ prefix working.
+            if url.startswith("/"):
+                target = (ROOT / url.lstrip("/")).resolve()
+                if ROOT != target and ROOT not in target.parents:
+                    missing.append(f"{path.relative_to(ROOT)} -> {url}")
+                    continue
+            else:
+                target = (path.parent / url).resolve()
             if target.is_dir():
                 target = target / "index.html"
             if not target.is_file():
