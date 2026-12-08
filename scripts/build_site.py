@@ -276,6 +276,7 @@ def page_shell(
     extra_scripts: str = "",
 ) -> str:
     drill_attr = f' data-drill="{esc(drill)}"' if drill else ""
+    posts_current = ' aria-current="page"' if page == "posts" else ""
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -301,6 +302,7 @@ def page_shell(
         </span>
       </a>
       <nav class="header-actions" aria-label="Site">
+        <a class="posts-nav" href="{prefix}posts/"{posts_current}>Posts</a>
         <a class="plan-nav" href="{prefix}plan/">Practice plan <span data-plan-count>(0)</span></a>
         <div class="account-slot" data-account-slot hidden></div>
       </nav>
@@ -1146,6 +1148,144 @@ TERMS_BODY = f"""  <main id="content" class="wrap-read legal-page">
 """
 
 
+def post_html(text: str, by_slug: dict) -> str:
+    """Escape text, then turn {drill:slug} and [label](https://...) into links."""
+    out = esc(text)
+    def drill_link(match):
+        slug = match.group(1)
+        if slug not in by_slug:
+            raise SystemExit(f"post links unknown drill {slug}")
+        return f'<a href="../../drills/{slug}/">{esc(by_slug[slug]["title"])}</a>'
+    out = re.sub(r"\{drill:([a-z0-9-]+)\}", drill_link, out)
+    out = re.sub(r"\[([^\]]+)\]\((https://[^)\s]+)\)", r'<a href="\2" rel="noopener">\1</a>', out)
+    return out
+
+
+def load_posts() -> list[dict]:
+    path = ROOT / "content" / "posts.json"
+    if not path.is_file():
+        return []
+    posts = json.loads(path.read_text(encoding="utf-8"))
+    for post in posts:
+        if not SLUG_RE.match(post["slug"]) or not ADDED_RE.match(post["date"]):
+            raise SystemExit(f"bad post slug or date: {post['slug']}")
+    return sorted(posts, key=lambda post: post["date"], reverse=True)
+
+
+def post_date_label(value: str) -> str:
+    year, month, day = (int(part) for part in value.split("-"))
+    names = ("January", "February", "March", "April", "May", "June", "July",
+             "August", "September", "October", "November", "December")
+    return f"{names[month - 1]} {day}, {year}"
+
+
+def post_drill_slugs(post: dict) -> list[str]:
+    slugs = []
+    for section in post["sections"]:
+        for slug in section.get("drills") or []:
+            if slug not in slugs:
+                slugs.append(slug)
+    return slugs
+
+
+def write_posts(data: dict) -> None:
+    posts = load_posts()
+    by_slug = {drill["slug"]: drill for drill in data["drills"]}
+    base = ROOT / "posts"
+    if base.exists():
+        shutil.rmtree(base)
+    if not posts:
+        return
+    base.mkdir()
+    cards = []
+    for post in posts:
+        slug = post["slug"]
+        cards.append(f"""      <article class="post-card">
+        <p class="kicker">{esc(post_date_label(post["date"]))}</p>
+        <h2><a href="{slug}/">{esc(post["title"])}</a></h2>
+        <p>{esc(post["summary"])}</p>
+        <p><a class="btn" href="{slug}/">Read the post</a></p>
+      </article>""")
+    index_body = f"""  <main id="content" class="wrap-read posts-page">
+    <header class="drill-head">
+      <p class="kicker">Hockey Skills &amp; Drills</p>
+      <h1>Posts</h1>
+      <p class="lede">Short reads for players and families, each linked to drills you can run.</p>
+    </header>
+{chr(10).join(cards)}
+  </main>"""
+    (base / "index.html").write_text(
+        page_shell("Posts · Hockey Skills & Drills", "../", index_body, page="posts"), encoding="utf-8"
+    )
+    for post in posts:
+        slug = post["slug"]
+        src = post["source"]
+        parts = []
+        for section in post["sections"]:
+            parts.append(f'    <h2>{esc(section["h"])}</h2>')
+            for para in section.get("p") or []:
+                parts.append(f"    <p>{post_html(para, by_slug)}</p>")
+            if section.get("bullets"):
+                items = "\n".join(f"      <li>{post_html(item, by_slug)}</li>" for item in section["bullets"])
+                parts.append(f"    <ul>\n{items}\n    </ul>")
+            links = ", ".join(
+                f'<a href="../../drills/{d}/">{esc(by_slug[d]["title"])}</a>' for d in section.get("drills") or []
+            )
+            if links:
+                parts.append(f'    <p class="post-drills"><strong>Try it:</strong> {links}</p>')
+        notes = post.get("drillNotes") or {}
+        drill_cards = []
+        for dslug in post_drill_slugs(post):
+            drill = by_slug[dslug]
+            note = notes.get(dslug) or drill["subtitle"]
+            drill_cards.append(f"""      <li class="post-drill">
+        <a class="post-drill-media" href="../../drills/{dslug}/"><img src="../../media/{dslug}/{dslug}.png" alt="" loading="lazy"></a>
+        <div>
+          <h3><a href="../../drills/{dslug}/">{esc(drill["title"])}</a></h3>
+          <p>{esc(note)}</p>
+        </div>
+      </li>""")
+        tldr = "\n".join(f"      <li>{esc(item)}</li>" for item in post.get("tldr") or [])
+        intro = "\n".join(f"    <p>{esc(para)}</p>" for para in post["intro"])
+        body = f"""  <main id="content" class="wrap-read legal-page post-page">
+    <header class="drill-head">
+      <p class="kicker">{esc(post_date_label(post["date"]))}</p>
+      <h1>{esc(post["title"])}</h1>
+    </header>
+    <aside class="post-source">
+      <p><strong>Source:</strong> <a href="{esc(src["url"])}" rel="noopener">{esc(src["title"])}</a>, {esc(src["channel"])} on YouTube. The ideas are Paul Matheson's. This post is a summary in our own words, not a transcript.</p>
+      <p><a class="btn" href="{esc(src["url"])}" rel="noopener">Watch the full conversation</a></p>
+    </aside>
+{intro}
+    <div class="post-tldr">
+      <h2>The short version</h2>
+      <ul>
+{tldr}
+      </ul>
+    </div>
+{chr(10).join(parts)}
+    <h2>Drills that put this into practice</h2>
+    <p>{esc(post["ending"])}</p>
+    <ul class="post-drill-list">
+{chr(10).join(drill_cards)}
+    </ul>
+    <p><a href="../">All posts</a></p>
+  </main>"""
+        page_dir = base / slug
+        page_dir.mkdir()
+        social = social_block(
+            post["title"],
+            post["summary"],
+            f"{SITE_ORIGIN}/media/{post_drill_slugs(post)[0]}/{post_drill_slugs(post)[0]}.png",
+            "Hockey drill diagram",
+            f"{SITE_ORIGIN}/posts/{slug}/",
+        )
+        (page_dir / "index.html").write_text(
+            page_shell(post["title"] + " · Hockey Skills & Drills", "../../", body, page="posts", extra_head=social.replace("<!--practice-social-->\n", "").replace("\n<!--/practice-social-->", "") + "\n"),
+            encoding="utf-8",
+        )
+
+
 def write_feedback() -> None:
     body = """  <main id="content" class="wrap-read feedback-page">
     <header class="drill-head">
@@ -1237,6 +1377,8 @@ def check_output(drills: list[dict]) -> None:
         ROOT / "terms" / "index.html",
         ROOT / "feedback" / "index.html",
     ]
+    for post_page in sorted((ROOT / "posts").glob("**/index.html")):
+        files.append(post_page)
     for drill in drills:
         files.append(ROOT / "drills" / f"{drill['slug']}.md")
         files.append(ROOT / "drills" / drill["slug"] / "index.html")
@@ -1406,6 +1548,7 @@ def check_output(drills: list[dict]) -> None:
         ROOT / "terms" / "index.html",
         ROOT / "feedback" / "index.html",
     ]
+    html_pages.extend(sorted((ROOT / "posts").glob("**/index.html")))
     html_pages.extend(ROOT / "drills" / drill["slug"] / "index.html" for drill in drills)
     html_pages.extend(
         ROOT / "drills" / parent_slug / "tactics" / tactic_slug / "index.html"
@@ -1438,7 +1581,7 @@ def publish_site() -> None:
         if source.is_file():
             shutil.copy2(source, SITE / name)
     shutil.copy2(ROOT / "index.html", SITE / "index.html")
-    for name in ("plan", "practice", "plans", "account", "privacy", "terms", "feedback"):
+    for name in ("plan", "practice", "plans", "account", "privacy", "terms", "feedback", "posts"):
         shutil.copytree(ROOT / name, SITE / name)
     drills = SITE / "drills"
     drills.mkdir()
@@ -1531,6 +1674,7 @@ def main() -> None:
     write_account()
     write_feedback()
     write_legal()
+    write_posts(data)
     check_output(data["drills"])
     publish_site()
     print(f"Built {len(data['drills'])} drills")

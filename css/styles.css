@@ -214,7 +214,8 @@ a:hover {
   font-size: 0.92rem;
 }
 
-.plan-nav {
+.plan-nav,
+.posts-nav {
   flex: none;
   display: inline-flex;
   align-items: center;
@@ -232,12 +233,14 @@ a:hover {
   white-space: nowrap;
 }
 
-.plan-nav:hover {
+.plan-nav:hover,
+.posts-nav:hover {
   text-decoration: underline;
   text-underline-offset: 0.15em;
 }
 
-.plan-nav[aria-current="page"] {
+.plan-nav[aria-current="page"],
+.posts-nav[aria-current="page"] {
   background: rgba(255, 255, 255, 0.12);
 }
 
@@ -1571,6 +1574,7 @@ main {
   }
 
   .header-actions .plan-nav,
+  .header-actions .posts-nav,
   .account-chip {
     flex: 1 1 auto;
     justify-content: center;
@@ -2199,4 +2203,89 @@ main.practice-page {
   margin: 0;
   padding: 0.7rem 0.85rem 0.5rem;
   font-size: 1.05rem;
+}
+
+/* Posts */
+.post-card {
+  margin: 1rem 0;
+  padding: 1rem 1.15rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.post-card h2 {
+  margin: 0.3rem 0 0.5rem;
+  font-size: 1.3rem;
+  line-height: 1.25;
+}
+
+.post-source,
+.post-tldr {
+  margin: 1.25rem 0;
+  padding: 0.9rem 1.1rem;
+  background: var(--ice);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--red);
+  border-radius: 12px;
+}
+
+.post-source p {
+  margin: 0.4rem 0;
+}
+
+.post-tldr h2 {
+  margin-top: 0;
+  font-size: 1.1rem;
+}
+
+.post-page p,
+.post-page li {
+  line-height: 1.6;
+}
+
+.post-page .post-drills {
+  margin-top: -0.4rem;
+}
+
+.post-drill-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.post-drill {
+  display: grid;
+  grid-template-columns: minmax(96px, 150px) 1fr;
+  gap: 0.9rem;
+  align-items: center;
+  margin: 0;
+  padding: 0.6rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.post-drill-media {
+  display: block;
+  background: #ffffff;
+  border-radius: 8px;
+  color-scheme: only light;
+}
+
+.post-drill-media img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.post-drill h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1.05rem;
+}
+
+.post-drill p {
+  margin: 0;
 }

@@ -380,5 +380,15 @@ export const PRACTICE_DRILLS: Record<string, PracticeDrill> = {
     "title": "Corner Pass to Blue-Line Shot",
     "png": "/media/corner-pass-blue-line-shot/corner-pass-blue-line-shot.png",
     "alt": "Half-ice diagram of Corner Pass to Blue-Line Shot. Line A stands in the bottom corner with a pile of pucks, queued along the goal line. Line B stands in the top corner with a pile of pucks, also queued along the goal line. The front of line A passes behind the net to the front of line B, skates up the bottom boards to the blue line and curls toward the middle, takes the return pass, carries into the slot and shoots on the goalie."
+  },
+  "one-foot-glides": {
+    "title": "One-Foot Glides",
+    "png": "/media/one-foot-glides/one-foot-glides.png",
+    "alt": "Half-ice diagram of One-Foot Glides. Three skaters start in separate lanes at the red line. Arrow 1 runs from the red line to the blue line for the right-skate glide. Arrow 2 runs from the blue line toward the far faceoff dots for the left-skate glide. Arrow 3 is a wide curved glide on outside edges near the far circles."
+  },
+  "tight-turn-then-explode": {
+    "title": "Tight Turn, Then Explode",
+    "png": "/media/tight-turn-then-explode/tight-turn-then-explode.png",
+    "alt": "Half-ice diagram of Tight Turn, Then Explode. Three skaters start in lanes at the red line and a coach stands near the far dots. Arrow 1 skates each lane toward the coach. Arrow 2 is a tight U-turn near the coach. Arrow 3 is the explosive skate back to the red line."
   }
 }

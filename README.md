@@ -622,6 +622,22 @@ A half-ice give-and-go for U11s. Two lines start in the corners of one end, both
 
 [Note](drills/corner-pass-blue-line-shot.md) · [Drill page](drills/corner-pass-blue-line-shot/) · [Animation](media/corner-pass-blue-line-shot/corner-pass-blue-line-shot-anim.html) · [PNG](media/corner-pass-blue-line-shot/corner-pass-blue-line-shot.png) · [Excalidraw](media/corner-pass-blue-line-shot/corner-pass-blue-line-shot.excalidraw)
 
+### [One-Foot Glides](drills/one-foot-glides.md)
+
+A simple balance drill with no pucks and no cones. Skaters line up in three lanes at the red line. Each skater pushes off and glides on the right skate to the blue line, then pushes and glides on the left skate to the far dots, then glides in a wide arc on outside edges. Hold each glide for a few seconds. Most players are weaker on one leg, so watch which side wobbles and give it extra reps. A good 10-minute warm-up for small groups.
+
+**Tags:** `half-ice`, `skating`
+
+[Note](drills/one-foot-glides.md) · [Drill page](drills/one-foot-glides/) · [Animation](media/one-foot-glides/one-foot-glides-anim.html) · [PNG](media/one-foot-glides/one-foot-glides.png) · [Excalidraw](media/one-foot-glides/one-foot-glides.excalidraw)
+
+### [Tight Turn, Then Explode](drills/tight-turn-then-explode.md)
+
+A simple reaction drill for acceleration. Skaters start in three lanes at the red line with the coach near the far dots. They skate out easy with their heads up, watching the coach. On the coach's signal each skater does a tight turn and then explodes back to the red line with short, quick strides. Change the signal each round, so skaters have to read and react instead of following a script. No pucks and no cones.
+
+**Tags:** `half-ice`, `skating`
+
+[Note](drills/tight-turn-then-explode.md) · [Drill page](drills/tight-turn-then-explode/) · [Animation](media/tight-turn-then-explode/tight-turn-then-explode-anim.html) · [PNG](media/tight-turn-then-explode/tight-turn-then-explode.png) · [Excalidraw](media/tight-turn-then-explode/tight-turn-then-explode.excalidraw)
+
 
 ## Add a drill
 
