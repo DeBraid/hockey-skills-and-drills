@@ -2342,6 +2342,74 @@
         "B passes up to A. A attacks the net and shoots.",
         "The shooter joins the back of B's line, and the passer joins the back of A's line. The next rep starts from the other corner when the return pass hits the stick."
       ]
+    },
+    {
+      "slug": "one-foot-glides",
+      "added": "2026-12-07",
+      "title": "One-Foot Glides",
+      "skillGroup": "Skating",
+      "subtitle": "Push, then glide on one skate with a bent knee, a tall chest and the head up. Right foot, left foot, then outside edges.",
+      "blurb": "A simple balance drill with no pucks and no cones. Skaters line up in three lanes at the red line. Each skater pushes off and glides on the right skate to the blue line, then pushes and glides on the left skate to the far dots, then glides in a wide arc on outside edges. Hold each glide for a few seconds. Most players are weaker on one leg, so watch which side wobbles and give it extra reps. A good 10-minute warm-up for small groups.",
+      "diagramAlt": "Half-ice diagram of One-Foot Glides. Three skaters start in separate lanes at the red line. Arrow 1 runs from the red line to the blue line for the right-skate glide. Arrow 2 runs from the blue line toward the far faceoff dots for the left-skate glide. Arrow 3 is a wide curved glide on outside edges near the far circles.",
+      "tags": [
+        "half-ice",
+        "skating"
+      ],
+      "excalidrawUrl": null,
+      "coachingPoints": [
+        "Stand tall: chest up, shoulders back, head up. No rounded back.",
+        "Soft bent knee over the skate you are gliding on.",
+        "Arms bent with elbows out a little, floating for balance. Don't lock the elbows or let the arms hang.",
+        "Hold the glide for 3 to 5 seconds. Slow and controlled beats fast and wobbly.",
+        "Do both legs. Do the weaker side one more time.",
+        "Coaches: give one quick correction per skater, and film a short clip if you can."
+      ],
+      "steps": [
+        "Three skaters start in separate lanes at the red line, no pucks.",
+        "Push off and glide on the right skate to the blue line.",
+        "Push and glide on the left skate to the far dots.",
+        "Glide in a wide arc on the outside edges to the end, then walk back along the boards.",
+        "Switch which foot you start on, then repeat. Stand, don't kneel, while you wait."
+      ],
+      "related": [
+        "edge-work-boards",
+        "backward-c-cuts",
+        "stops-and-starts"
+      ]
+    },
+    {
+      "slug": "tight-turn-then-explode",
+      "added": "2026-12-07",
+      "title": "Tight Turn, Then Explode",
+      "skillGroup": "Skating",
+      "subtitle": "Skate out easy, tight turn on the coach's signal, then explode back with short, quick, powerful strides.",
+      "blurb": "A simple reaction drill for acceleration. Skaters start in three lanes at the red line with the coach near the far dots. They skate out easy with their heads up, watching the coach. On the coach's signal each skater does a tight turn and then explodes back to the red line with short, quick strides. Change the signal each round, so skaters have to read and react instead of following a script. No pucks and no cones.",
+      "diagramAlt": "Half-ice diagram of Tight Turn, Then Explode. Three skaters start in lanes at the red line and a coach stands near the far dots. Arrow 1 skates each lane toward the coach. Arrow 2 is a tight U-turn near the coach. Arrow 3 is the explosive skate back to the red line.",
+      "tags": [
+        "half-ice",
+        "skating"
+      ],
+      "excalidrawUrl": null,
+      "coachingPoints": [
+        "Head up and eyes on the coach the whole time, not on the ice.",
+        "Sink into the turn: knees bent, lean into it, and turn tight.",
+        "First three strides after the turn are short, quick and powerful. Lean forward and push hard.",
+        "Change the signal each round (whistle, point, or a call) so the turn is a reaction.",
+        "Quality over quantity: 4 to 6 good reps, then rest standing up.",
+        "Turn to both sides so both legs get work."
+      ],
+      "steps": [
+        "Three skaters start in lanes at the red line. The coach stands near the far dots.",
+        "Skate out at an easy pace with the head up, watching the coach.",
+        "On the coach's signal, make a tight turn.",
+        "Explode back to the red line with short, quick strides.",
+        "Next wave goes. Change the signal and the turn direction each time."
+      ],
+      "related": [
+        "stops-and-starts",
+        "explosive-starts-race",
+        "one-foot-glides"
+      ]
     }
   ]
 }
