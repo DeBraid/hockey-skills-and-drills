@@ -10,6 +10,12 @@ Push, then glide on one skate with a bent knee, a tall chest and the head up. Ri
 
 The drill page embeds the HTML animation. The PNG is the still diagram and the home-page thumbnail.
 
+## Watch: Lane Hutson one-leg drill
+
+Lane Hutson working on a one-leg drill after practice. [Original Facebook reel](https://www.facebook.com/story.php?story_fbid=1797204675741601&id=100063562562037)
+
+[lane-hutson-one-leg-drill.mp4](../media/one-foot-glides/lane-hutson-one-leg-drill.mp4)
+
 ## Coaching points
 
 - Stand tall: chest up, shoulders back, head up. No rounded back.
