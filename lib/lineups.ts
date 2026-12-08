@@ -7,7 +7,8 @@ import { resolveTeamScheduleUrl } from "./schedule.js"
 // Private team lineups. Callers must already know the viewer is a member of
 // the team (see lib/lineup-routes.ts). The one public read is
 // getSharedLineup(token), which returns a single lineup and only the players
-// placed in it, as number + first name + last initial.
+// placed in it, as number + first name + last initial. Coach's notes are
+// left out of that read unless share_notes is on. Three stars are included.
 
 export const POSITIONS = ["LW", "C", "RW", "LD", "RD", "OUT"] as const
 export type Position = (typeof POSITIONS)[number]
@@ -77,6 +78,7 @@ export interface Lineup {
   title: string
   slots: Slots
   shareToken: string | null
+  shareNotes: boolean
   notes: string
   stars: (string | null)[]
   createdAt: string
@@ -197,7 +199,7 @@ export async function listLineups(teamId: string): Promise<LineupSummary[]> {
 export async function getLineup(id: string): Promise<Lineup | null> {
   if (!isUuid(id)) return null
   const result = await getPool().query(
-    `SELECT id, team_id, title, slots, share_token, notes, stars, created_at, updated_at FROM lineups WHERE id = $1`,
+    `SELECT id, team_id, title, slots, share_token, notes, stars, share_notes, created_at, updated_at FROM lineups WHERE id = $1`,
     [id]
   )
   return result.rows[0] ? toLineup(result.rows[0]) : null
@@ -222,10 +224,12 @@ export async function createLineup(teamId: string, input: unknown): Promise<Line
   }
   const notes = cleanNotes(body.notes)
   const stars = body.stars === undefined ? [null, null, null] : await cleanStars(body.stars, teamId)
+  // A duplicate leaves notes off the share link unless this request sets shareNotes.
+  const shareNotes = Object.prototype.hasOwnProperty.call(body, "shareNotes") ? cleanShareNotes(body.shareNotes) : false
   const result = await pool.query(
-    `INSERT INTO lineups (title, slots, team_id, notes, stars) VALUES ($1, $2::jsonb, $3, $4, $5::jsonb)
-     RETURNING id, team_id, title, slots, share_token, notes, stars, created_at, updated_at`,
-    [title, JSON.stringify(slots), teamId, notes, JSON.stringify(stars)]
+    `INSERT INTO lineups (title, slots, team_id, notes, stars, share_notes) VALUES ($1, $2::jsonb, $3, $4, $5::jsonb, $6)
+     RETURNING id, team_id, title, slots, share_token, notes, stars, share_notes, created_at, updated_at`,
+    [title, JSON.stringify(slots), teamId, notes, JSON.stringify(stars), shareNotes]
   )
   return toLineup(result.rows[0])
 }
@@ -239,10 +243,11 @@ export async function updateLineup(id: string, input: unknown): Promise<Lineup |
   const slots = Object.prototype.hasOwnProperty.call(body, "slots") ? await cleanSlots(body.slots, current.teamId) : current.slots
   const notes = Object.prototype.hasOwnProperty.call(body, "notes") ? cleanNotes(body.notes) : current.notes
   const stars = Object.prototype.hasOwnProperty.call(body, "stars") ? await cleanStars(body.stars, current.teamId) : current.stars
+  const shareNotes = Object.prototype.hasOwnProperty.call(body, "shareNotes") ? cleanShareNotes(body.shareNotes) : current.shareNotes
   const result = await getPool().query(
-    `UPDATE lineups SET title = $2, slots = $3::jsonb, notes = $4, stars = $5::jsonb WHERE id = $1
-     RETURNING id, team_id, title, slots, share_token, notes, stars, created_at, updated_at`,
-    [id, title, JSON.stringify(slots), notes, JSON.stringify(stars)]
+    `UPDATE lineups SET title = $2, slots = $3::jsonb, notes = $4, stars = $5::jsonb, share_notes = $6 WHERE id = $1
+     RETURNING id, team_id, title, slots, share_token, notes, stars, share_notes, created_at, updated_at`,
+    [id, title, JSON.stringify(slots), notes, JSON.stringify(stars), shareNotes]
   )
   return result.rows[0] ? toLineup(result.rows[0]) : null
 }
@@ -277,6 +282,7 @@ export interface SharedLineup {
   updatedAt: string
   goalies: string[]
   slots: Record<Position, string[]>
+  // Empty unless this lineup's share_notes flag is on. Never the private text.
   notes: string
   stars: string[]
 }
@@ -285,7 +291,15 @@ export interface SharedLineup {
 export async function getSharedLineup(token: string): Promise<SharedLineup | null> {
   if (!isShareToken(token)) return null
   const pool = getPool()
-  const result = await pool.query(`SELECT title, slots, notes, stars, updated_at, team_id FROM lineups WHERE share_token = $1`, [token])
+  // Blank the notes in SQL when the coach has not opted in, so the private
+  // text is not returned to either public route (HTML page or JSON API).
+  const result = await pool.query(
+    `SELECT title, slots,
+            CASE WHEN share_notes THEN notes ELSE '' END AS notes,
+            stars, updated_at, team_id
+     FROM lineups WHERE share_token = $1`,
+    [token]
+  )
   const row = result.rows[0]
   if (!row) return null
   const slots = parseSlots(row.slots)
@@ -358,6 +372,11 @@ function cleanNotes(value: unknown): string {
   if (value === undefined || value === null) return ""
   if (typeof value !== "string") throw new LineupInputError("Coach's notes need to be text.")
   if (value.length > MAX_NOTES) throw new LineupInputError(`Coach's notes are too long (up to ${MAX_NOTES} characters).`)
+  return value
+}
+
+function cleanShareNotes(value: unknown): boolean {
+  if (typeof value !== "boolean") throw new LineupInputError("Could not read whether to include coach's notes on the share link.")
   return value
 }
 
@@ -460,6 +479,7 @@ function toLineup(row: Record<string, unknown>): Lineup {
     title: String(row.title ?? ""),
     slots: parseSlots(row.slots),
     shareToken: row.share_token ? String(row.share_token) : null,
+    shareNotes: row.share_notes === true,
     notes: String(row.notes ?? ""),
     stars: parseStars(row.stars),
     createdAt: toIso(row.created_at),

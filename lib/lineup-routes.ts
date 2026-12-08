@@ -330,6 +330,8 @@ async function sharedView(request: Request, route: Route, token: string): Promis
   if (!isShareToken(token)) return notFound()
   const allowed = await consumeLimit("lineup-view", clientIp(request), 300, 60 * 60)
   if (!allowed) return new Response("Too many requests", { status: 429, headers: privateHeaders("text/plain; charset=utf-8") })
+  // HTML (/lineups/v/<token>) and JSON (/api/lineups/v/<token>) both use this.
+  // getSharedLineup omits coach's notes unless that lineup opted in.
   const lineup = await getSharedLineup(token)
   if (!lineup) return notFound()
   if (route === "api-view") {

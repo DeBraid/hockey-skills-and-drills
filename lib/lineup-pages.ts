@@ -189,7 +189,17 @@ export function renderEditor(team: Team, lineup: Lineup | null, players: Player[
       ? `<p class="muted lu-schedule-empty" id="lu-schedule-empty">No upcoming games on the team schedule. Type a lineup name.</p>`
       : ""
   const data = {
-    lineup: lineup ? { id: lineup.id, title: lineup.title, slots: lineup.slots, shareToken: lineup.shareToken, notes: lineup.notes, stars: lineup.stars } : null,
+    lineup: lineup
+      ? {
+          id: lineup.id,
+          title: lineup.title,
+          slots: lineup.slots,
+          shareToken: lineup.shareToken,
+          shareNotes: lineup.shareNotes,
+          notes: lineup.notes,
+          stars: lineup.stars,
+        }
+      : null,
     players: players.map((p) => ({ id: p.id, label: playerLabel(p), pref: p.preferred, active: p.active, goalie: p.goalie })),
   }
   const zones = POSITIONS.map((pos) => {
@@ -214,7 +224,7 @@ export function renderEditor(team: Team, lineup: Lineup | null, players: Player[
         <span class="lu-save-state" id="lu-save-state" aria-live="polite">${lineup ? "Saved" : ""}</span>
       </div>
       <div class="lu-share" id="lu-share">
-        <p class="muted">Share link: read-only, no sign-in. Anyone with the link can see this lineup.</p>
+        <p class="muted">Share link: read-only, no sign-in. Anyone with the link can see this lineup and the three stars. Coach's notes stay private unless you include them.</p>
         <div class="lu-actions">
           <button class="btn" type="button" id="lu-copy"${lineup ? "" : " disabled"}>Copy share link</button>
           <button class="btn" type="button" id="lu-regen"${lineup ? "" : " disabled"}>Regenerate link</button>
@@ -237,7 +247,7 @@ export function renderEditor(team: Team, lineup: Lineup | null, players: Player[
 ${zones}
     </div>
     <section class="lu-post lu-noprint" aria-labelledby="lu-post-h">
-      <h2 id="lu-post-h">After the game <span class="muted">· also shown on the share link</span></h2>
+      <h2 id="lu-post-h">After the game <span class="muted">· three stars show on the share link</span></h2>
       <fieldset class="lu-stars">
         <legend>Three stars</legend>
         ${[1, 2, 3].map((n) => `<label class="lu-star-row"><span class="lu-star-label"><b aria-hidden="true">${"★".repeat(n)}</b> ${n === 1 ? "1st star · player of the game" : n === 2 ? "2nd star" : "3rd star"}</span>
@@ -245,6 +255,10 @@ ${zones}
       </fieldset>
       <label class="lu-notes-label" for="lu-notes">Coach's notes
         <textarea id="lu-notes" rows="6" maxlength="5000" placeholder="What went well, what to work on, who stood out…">${esc(lineup?.notes || "")}</textarea>
+      </label>
+      <label class="lu-check" for="lu-share-notes">
+        <input id="lu-share-notes" type="checkbox"${lineup?.shareNotes ? " checked" : ""}>
+        Include coach's notes on the share link
       </label>
     </section>
     <p class="muted lu-noprint">Signed in as ${esc(viewer.email)}.</p>
@@ -276,7 +290,9 @@ ${zones}
   return shell(`${lineup.title || "Lineup"}`, body, false)
 }
 
-// Read-only notes and three stars on the share view; nothing renders when unset.
+// Read-only three stars, and coach's notes only when the lineup opted in.
+// getSharedLineup already blanks notes that stay private, so this never
+// receives that text. Nothing renders for a field that is unset.
 function postGameBlock(lineup: SharedLineup): string {
   const picks = lineup.stars
     .map((label, i) => (label ? `<li class="lu-star-row"><b aria-label="${["1st", "2nd", "3rd"][i]} star">${"★".repeat(i + 1)}</b> ${esc(label)}${i === 0 ? ` <span class="muted">· player of the game</span>` : ""}</li>` : ""))
