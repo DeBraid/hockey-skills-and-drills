@@ -535,8 +535,8 @@ def download_links(drill: dict, prefix: str) -> str:
     return "\n".join(parts)
 
 
-# Sized on the drill page only, so the shared stylesheet hash stays put and
-# other drill pages are not rewritten when a clip is added.
+# Inlined on each page that shows a clip, so the shared stylesheet hash stays
+# put and other pages are not rewritten when a clip is added.
 CLIP_STYLE = """  <style>
     .clip-frame {
       margin: 0;
@@ -1357,6 +1357,37 @@ def post_drill_slugs(post: dict) -> list[str]:
     return slugs
 
 
+def section_clip_drill(section: dict, by_slug: dict, post_slug: str) -> dict | None:
+    """A post section may name the drill slug whose clip to show."""
+    if "clip" not in section or section["clip"] is None:
+        return None
+    slug = section["clip"]
+    label = f"{post_slug} section {section.get('h', '')!r}"
+    if not isinstance(slug, str) or slug not in by_slug:
+        raise SystemExit(f"{label} clip must name a drill")
+    drill = by_slug[slug]
+    if not drill.get("clip"):
+        raise SystemExit(f"{label} clip {slug} has no video")
+    return drill
+
+
+def post_clip_figure(drill: dict, prefix: str = "../../") -> str:
+    """Same player as the drill page. The caption links the drill, not the external source."""
+    clip = drill["clip"]
+    slug = drill["slug"]
+    src = f"{prefix}media/{slug}/{clip['file']}"
+    poster = f"{prefix}media/{slug}/{clip['poster']}"
+    width, height = image_size(ROOT / "media" / slug / clip["poster"])
+    href = f"{prefix}drills/{slug}/"
+    caption = f'{esc(clip["caption"])} <a href="{href}">{esc(drill["title"])}</a>'
+    return (
+        f'    <figure class="clip-frame" style="--clip-w: {width}; --clip-h: {height}">\n'
+        f'      <video src="{esc(src)}" width="{width}" height="{height}" controls playsinline preload="metadata" poster="{esc(poster)}"></video>\n'
+        f"      <figcaption>{caption}</figcaption>\n"
+        f"    </figure>"
+    )
+
+
 def write_posts(data: dict) -> None:
     posts = load_posts()
     by_slug = {drill["slug"]: drill for drill in data["drills"]}
@@ -1402,6 +1433,9 @@ def write_posts(data: dict) -> None:
             )
             if links:
                 parts.append(f'    <p class="post-drills"><strong>Try it:</strong> {links}</p>')
+            shown = section_clip_drill(section, by_slug, slug)
+            if shown:
+                parts.append(post_clip_figure(shown))
         notes = post.get("drillNotes") or {}
         drill_cards = []
         for dslug in post_drill_slugs(post):
@@ -1449,8 +1483,11 @@ def write_posts(data: dict) -> None:
             "Hockey drill diagram",
             f"{SITE_ORIGIN}/posts/{slug}/",
         )
+        extra_head = social.replace("<!--practice-social-->\n", "").replace("\n<!--/practice-social-->", "") + "\n"
+        if any(section.get("clip") for section in post["sections"]):
+            extra_head += CLIP_STYLE
         (page_dir / "index.html").write_text(
-            page_shell(post["title"] + " · Hockey Skills & Drills", "../../", body, page="posts", extra_head=social.replace("<!--practice-social-->\n", "").replace("\n<!--/practice-social-->", "") + "\n"),
+            page_shell(post["title"] + " · Hockey Skills & Drills", "../../", body, page="posts", extra_head=extra_head),
             encoding="utf-8",
         )
 
@@ -1740,6 +1777,7 @@ def check_output(drills: list[dict]) -> None:
             raise SystemExit(f"{html_path.relative_to(ROOT)} is missing the Feedback, Privacy, and Terms footer links")
         if "Fork or star" in text or "github.com" in text.lower():
             raise SystemExit(f"{html_path.relative_to(ROOT)} should not link GitHub or offer edits")
+    assert_post_clips({drill["slug"]: drill for drill in drills})
 
 
 def assert_clip_page(drill: dict, page: str) -> None:
@@ -1782,6 +1820,42 @@ def assert_clip_markdown(drill: dict, note: str) -> None:
         raise SystemExit(f"{slug} markdown is missing the clip source link")
     if clip.get("sourceLabel") and f"[{clip['sourceLabel']}]" not in note:
         raise SystemExit(f"{slug} markdown is missing the clip source label")
+
+
+def assert_post_clips(by_slug: dict[str, dict]) -> None:
+    for post in load_posts():
+        page_path = ROOT / "posts" / post["slug"] / "index.html"
+        page = page_path.read_text(encoding="utf-8")
+        needs_style = False
+        for section in post["sections"]:
+            drill = section_clip_drill(section, by_slug, post["slug"])
+            if not drill:
+                continue
+            needs_style = True
+            heading = f"<h2>{esc(section['h'])}</h2>"
+            start = page.find(heading)
+            next_heading = page.find("<h2>", start + len(heading)) if start >= 0 else -1
+            region = page[start:next_heading if next_heading >= 0 else len(page)]
+            figure = post_clip_figure(drill)
+            fig_at = region.find(figure)
+            label = f"{post['slug']} section {section.get('h', '')!r}"
+            if start < 0 or fig_at < 0:
+                raise SystemExit(f"{label} is missing its video clip")
+            for para in section.get("p") or []:
+                rendered = f"<p>{post_html(para, by_slug)}</p>"
+                if region.find(rendered) < 0 or region.find(rendered) > fig_at:
+                    raise SystemExit(f"{label} clip must follow the section text")
+            if section.get("drills"):
+                try_at = region.find('class="post-drills"')
+                if try_at < 0 or try_at > fig_at:
+                    raise SystemExit(f"{label} clip must follow the drill links")
+            if re.search(r"<video\b[^>]*\bautoplay\b", region):
+                raise SystemExit(f"{label} clip must not autoplay")
+            source = drill["clip"].get("source")
+            if source and (source in region or esc(source) in region):
+                raise SystemExit(f"{label} should link the drill, not repeat the clip source")
+        if needs_style and CLIP_STYLE not in page:
+            raise SystemExit(f"{post['slug']} is missing the clip player style")
 
 
 def publish_site(library: list[dict] | None = None) -> None:
@@ -1869,6 +1943,19 @@ def publish_site(library: list[dict] | None = None) -> None:
             published = page_path.read_text(encoding="utf-8")
             if "<video" not in published or clip["file"] not in published or clip["poster"] not in published:
                 raise SystemExit(f"public/ drill page is missing the clip for {drill['slug']}")
+    by_slug = {drill["slug"]: drill for drill in library or []}
+    for post in load_posts():
+        for section in post["sections"]:
+            clip_slug = section.get("clip")
+            if not clip_slug:
+                continue
+            clip = (by_slug.get(clip_slug) or {}).get("clip") or {}
+            page_path = SITE / "posts" / post["slug"] / "index.html"
+            published = page_path.read_text(encoding="utf-8") if page_path.is_file() else ""
+            if "<video" not in published or clip.get("file", "") not in published or clip.get("poster", "") not in published:
+                raise SystemExit(f"public/ post is missing the clip for {post['slug']}")
+            if re.search(r"<video\b[^>]*\bautoplay\b", published):
+                raise SystemExit(f"public/ post clip must not autoplay for {post['slug']}")
     missing = [str(path.relative_to(ROOT)) for path in required if not path.is_file()]
     if missing:
         raise SystemExit("public/ is missing site files:\n" + "\n".join(missing))
