@@ -429,6 +429,13 @@ async function main(): Promise<void> {
   assert.equal(fs.existsSync(path.join(root, "public/drills/cone-weave/index.html")), true)
   assert.equal(fs.existsSync(path.join(root, "public/plans/index.html")), true)
   assert.equal(fs.existsSync(path.join(root, "public/feedback/index.html")), true)
+  const privacyHtml = fs.readFileSync(path.join(root, "privacy/index.html"), "utf8")
+  const privacySource = fs.readFileSync(path.join(root, "scripts/build_site.py"), "utf8")
+  const privacySentence = 'Coach\'s notes stay with the team\'s coaches unless you turn on "Include coach\'s notes on the share link" for that lineup.'
+  assert.ok(privacyHtml.includes(privacySentence))
+  assert.ok(privacySource.includes(privacySentence))
+  assert.match(privacyHtml, /shows the players placed on that lineup and the three stars/)
+  assert.match(privacyHtml, /Effective December 8, 2026/)
   const feedbackHtml = fs.readFileSync(path.join(root, "feedback/index.html"), "utf8")
   assert.match(feedbackHtml, /id="feedback-form"/)
   assert.match(feedbackHtml, /id="feedback-website"/)
@@ -988,6 +995,11 @@ async function main(): Promise<void> {
       const selectBody = await selectPage.text()
       const starsBody = await starsPage.text()
       assert.match(selectBody, /data-team="select"/)
+      assert.match(selectBody, /Include coach's notes on the share link/)
+      assert.match(selectBody, /three stars show on the share link/)
+      assert.doesNotMatch(selectBody, /also shown on the share link/)
+      assert.match(selectBody, /id="lu-share-notes"/)
+      assert.doesNotMatch(selectBody, /id="lu-share-notes"[^>]*checked/)
       assert.match(starsBody, /data-team="stars"/)
       assert.match(selectBody, /U11 Select/)
       assert.match(starsBody, /U11 Stars/)
@@ -1217,7 +1229,10 @@ async function main(): Promise<void> {
       slots: { LW: [player.id] },
     })
     assert.equal(lineup.status, 201)
-    const lineupId = (await lineup.json()).lineup.id as string
+    const lineupCreated = (await lineup.json()) as { lineup: { id: string; shareNotes: boolean; notes: string } }
+    assert.equal(lineupCreated.lineup.shareNotes, false)
+    assert.equal(lineupCreated.lineup.notes, "")
+    const lineupId = lineupCreated.lineup.id
     const shared = await teamRequest(coachB, `__lu=api-share&__id=${lineupId}`, "POST", {})
     assert.equal(shared.status, 200)
     const shareToken = (await shared.json()).shareToken as string
@@ -1227,6 +1242,127 @@ async function main(): Promise<void> {
     assert.match(publicHtml, /Sat vs Hawks/)
     assert.match(publicHtml, /7 Sam Q/)
     assert.doesNotMatch(publicHtml, /practice 17|River Otters/)
+
+    const secret = "KIDNOTE9 Sam struggled and should not hear this"
+    const noted = await teamRequest(coachB, `__lu=api-item&__id=${lineupId}`, "PATCH", {
+      notes: secret,
+      stars: [player.id, null, null],
+    })
+    assert.equal(noted.status, 200)
+    const notedBody = (await noted.json()) as { lineup: { notes: string; shareNotes: boolean; stars: (string | null)[] } }
+    assert.equal(notedBody.lineup.notes, secret)
+    assert.equal(notedBody.lineup.shareNotes, false)
+    assert.equal(notedBody.lineup.stars[0], player.id)
+    const editorHtml = await (await teamRequest(coachB, `__lu=edit&__team=${teamId}&__id=${lineupId}`)).text()
+    assert.match(editorHtml, /Include coach's notes on the share link/)
+    assert.match(editorHtml, /id="lu-share-notes"/)
+    assert.doesNotMatch(editorHtml, /id="lu-share-notes"[^>]*checked/)
+    assert.match(editorHtml, /"shareNotes":false/)
+    assert.ok(editorHtml.includes(secret))
+
+    const sharedBodies = async (token: string) => {
+      const page = await teamRequest(null, `__lu=view&__t=${token}`)
+      const apiRes = await teamRequest(null, `__lu=api-view&__t=${token}`)
+      assert.equal(page.status, 200)
+      assert.equal(apiRes.status, 200)
+      const html = await page.text()
+      const api = await apiRes.text()
+      return { html, api, apiJson: JSON.parse(api) as { lineup: { notes: string; stars: string[] } } }
+    }
+    const hiddenShare = await sharedBodies(shareToken)
+    assert.equal(hiddenShare.html.includes(secret), false)
+    assert.equal(hiddenShare.api.includes(secret), false)
+    assert.equal(hiddenShare.apiJson.lineup.notes, "")
+    assert.doesNotMatch(hiddenShare.html, /Coach's notes|lu-notes-view|id="lu-data"|id="lu-notes"|KIDNOTE9/)
+    assert.match(hiddenShare.html, /Three stars/)
+    assert.match(hiddenShare.html, /player of the game/)
+    assert.match(hiddenShare.html, /7 Sam Q/)
+    assert.ok(hiddenShare.apiJson.lineup.stars.some((label) => label.includes("Sam")))
+
+    const outsider = await teamRequest(freshCoach, `__lu=api-item&__id=${lineupId}`, "PATCH", {
+      shareNotes: true,
+      notes: "outsider tried to publish this",
+    })
+    assert.equal(outsider.status, 404)
+    assert.equal((await outsider.text()).includes(secret), false)
+    const anonymous = await teamRequest(null, `__lu=api-item&__id=${lineupId}`, "PATCH", { shareNotes: true, notes: secret })
+    assert.equal(anonymous.status, 404)
+    const badFlag = await teamRequest(coachB, `__lu=api-item&__id=${lineupId}`, "PATCH", { shareNotes: "yes" })
+    assert.equal(badFlag.status, 400)
+    const unchanged = (await (await teamRequest(coachB, `__lu=api-item&__id=${lineupId}`)).json()) as {
+      lineup: { notes: string; shareNotes: boolean }
+    }
+    assert.equal(unchanged.lineup.shareNotes, false)
+    assert.equal(unchanged.lineup.notes, secret)
+    assert.equal((await sharedBodies(shareToken)).api.includes(secret), false)
+
+    const opted = await teamRequest(coachB, `__lu=api-item&__id=${lineupId}`, "PATCH", { shareNotes: true })
+    assert.equal(opted.status, 200)
+    const optedBody = (await opted.json()) as { lineup: { shareNotes: boolean; notes: string } }
+    assert.equal(optedBody.lineup.shareNotes, true)
+    assert.equal(optedBody.lineup.notes, secret)
+    const shownShare = await sharedBodies(shareToken)
+    assert.ok(shownShare.html.includes(secret))
+    assert.ok(shownShare.api.includes(secret))
+    assert.equal(shownShare.apiJson.lineup.notes, secret)
+    assert.match(shownShare.html, /<h3>Coach's notes<\/h3>/)
+    assert.match(shownShare.html, /Three stars/)
+    assert.match(shownShare.html, /player of the game/)
+    const editorOn = await (await teamRequest(coachB, `__lu=edit&__team=${teamId}&__id=${lineupId}`)).text()
+    assert.match(editorOn, /id="lu-share-notes"[^>]*checked/)
+    assert.match(editorOn, /"shareNotes":true/)
+    assert.ok(editorOn.includes(secret))
+    const titleOnly = await teamRequest(coachB, `__lu=api-item&__id=${lineupId}`, "PATCH", { title: "Sat vs Hawks" })
+    assert.equal(titleOnly.status, 200)
+    const titleOnlyBody = (await titleOnly.json()) as { lineup: { shareNotes: boolean; notes: string; title: string } }
+    assert.equal(titleOnlyBody.lineup.title, "Sat vs Hawks")
+    assert.equal(titleOnlyBody.lineup.shareNotes, true)
+    assert.equal(titleOnlyBody.lineup.notes, secret)
+
+    const copied = await teamRequest(coachB, `__lu=api-collection&__team=${teamId}`, "POST", { copyFrom: lineupId })
+    assert.equal(copied.status, 201)
+    const copiedBody = (await copied.json()) as { lineup: { id: string; shareNotes: boolean; notes: string } }
+    assert.notEqual(copiedBody.lineup.id, lineupId)
+    assert.equal(copiedBody.lineup.shareNotes, false)
+    const copyShared = await teamRequest(coachB, `__lu=api-share&__id=${copiedBody.lineup.id}`, "POST", {})
+    assert.equal(copyShared.status, 200)
+    const copyToken = ((await copyShared.json()) as { shareToken: string }).shareToken
+    const copyPublic = await sharedBodies(copyToken)
+    assert.equal(copyPublic.html.includes(secret), false)
+    assert.equal(copyPublic.api.includes(secret), false)
+    assert.equal(copyPublic.apiJson.lineup.notes, "")
+    const chosen = await teamRequest(coachB, `__lu=api-collection&__team=${teamId}`, "POST", {
+      copyFrom: lineupId,
+      shareNotes: true,
+      notes: secret,
+    })
+    assert.equal(chosen.status, 201)
+    const chosenBody = (await chosen.json()) as { lineup: { id: string; shareNotes: boolean; notes: string } }
+    assert.equal(chosenBody.lineup.shareNotes, true)
+    assert.equal(chosenBody.lineup.notes, secret)
+    const chosenShared = await teamRequest(coachB, `__lu=api-share&__id=${chosenBody.lineup.id}`, "POST", {})
+    const chosenToken = ((await chosenShared.json()) as { shareToken: string }).shareToken
+    const chosenPublic = await sharedBodies(chosenToken)
+    assert.ok(chosenPublic.html.includes(secret))
+    assert.equal(chosenPublic.apiJson.lineup.notes, secret)
+
+    const hiddenAgain = await teamRequest(coachB, `__lu=api-item&__id=${lineupId}`, "PATCH", { shareNotes: false })
+    assert.equal(hiddenAgain.status, 200)
+    const hiddenAgainBody = (await hiddenAgain.json()) as { lineup: { shareNotes: boolean; notes: string } }
+    assert.equal(hiddenAgainBody.lineup.shareNotes, false)
+    assert.equal(hiddenAgainBody.lineup.notes, secret)
+    const privateAgain = await sharedBodies(shareToken)
+    assert.equal(privateAgain.html.includes(secret), false)
+    assert.equal(privateAgain.api.includes(secret), false)
+    assert.equal(privateAgain.apiJson.lineup.notes, "")
+    assert.match(privateAgain.html, /Three stars/)
+    assert.doesNotMatch(privateAgain.html, /Coach's notes/)
+    const coachStill = (await (await teamRequest(coachB, `__lu=api-item&__id=${lineupId}`)).json()) as {
+      lineup: { notes: string; shareNotes: boolean }
+    }
+    assert.equal(coachStill.lineup.notes, secret)
+    assert.equal(coachStill.lineup.shareNotes, false)
+
     const peeked = await teamRequest(coachA, `__lu=api-item&__id=${lineupId}`)
     assert.equal(peeked.status, 404)
     assert.equal(await peeked.text(), "Not found")
@@ -1239,6 +1375,14 @@ async function main(): Promise<void> {
     const acceptedBody = (await accepted.json()) as { teamId: string; joined: boolean }
     assert.equal(acceptedBody.teamId, teamId)
     assert.equal(acceptedBody.joined, true)
+    const assistantOn = await teamRequest(coachA, `__lu=api-item&__id=${lineupId}`, "PATCH", { shareNotes: true })
+    assert.equal(assistantOn.status, 200)
+    assert.equal(((await assistantOn.json()) as { lineup: { shareNotes: boolean } }).lineup.shareNotes, true)
+    const assistantOff = await teamRequest(coachA, `__lu=api-item&__id=${lineupId}`, "PATCH", { shareNotes: false })
+    assert.equal(assistantOff.status, 200)
+    const assistantOffBody = (await assistantOff.json()) as { lineup: { shareNotes: boolean; notes: string } }
+    assert.equal(assistantOffBody.lineup.shareNotes, false)
+    assert.equal(assistantOffBody.lineup.notes, secret)
     const reused = await teamRequest(freshCoach, `__lu=api-join&__t=${inviteToken}`, "POST", {})
     assert.equal(reused.status, 404)
     const assistantAdd = await teamRequest(coachA, `__lu=api-roster&__team=${teamId}`, "POST", {

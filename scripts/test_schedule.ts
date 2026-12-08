@@ -5,7 +5,7 @@ import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { JSDOM } from "jsdom"
 import type { Player } from "../lib/lineups.js"
-import { renderEditor } from "../lib/lineup-pages.js"
+import { renderEditor, renderShared } from "../lib/lineup-pages.js"
 import {
   clearScheduleCache,
   parseGames,
@@ -78,12 +78,18 @@ async function withFeeds(run: (calls: string[]) => Promise<void>): Promise<void>
   }
 }
 
-function openEditor(html: string): { dom: JSDOM; posts: { url: string; title: string }[] } {
-  const posts: { url: string; title: string }[] = []
+function openEditor(html: string): { dom: JSDOM; posts: { url: string; title: string; shareNotes: boolean; notes: string }[] } {
+  const posts: { url: string; title: string; shareNotes: boolean; notes: string }[] = []
   const stripped = html.replace(/<script\b[^>]*><\/script>/g, "")
   const dom = new JSDOM(stripped, { url: "https://hockey.derekbraid.com/lineups/team/select/new/", runScripts: "outside-only" })
   dom.window.fetch = (async (url: string, init?: { body?: string }) => {
-    posts.push({ url: String(url), title: JSON.parse(init?.body || "{}").title })
+    const body = JSON.parse(init?.body || "{}") as { title?: string; shareNotes?: boolean; notes?: string }
+    posts.push({
+      url: String(url),
+      title: body.title || "",
+      shareNotes: body.shareNotes === true,
+      notes: typeof body.notes === "string" ? body.notes : "",
+    })
     return {
       ok: true,
       status: 201,
@@ -184,25 +190,59 @@ async function main(): Promise<void> {
   assert.match(emptyHtml, /No upcoming games on the team schedule/)
   assert.doesNotMatch(emptyHtml, /id="lu-game"/)
   assert.match(emptyHtml, /id="lu-title"[^>]*value=""/)
-  const saved = renderEditor(
-    selectTeam,
-    {
-      id: "33333333-3333-4333-8333-333333333333",
-      teamId: "select",
-      title: "Typed name",
-      slots: { LW: [], C: [], RW: [], LD: [], RD: [], OUT: [] },
-      shareToken: null,
-      notes: "",
-      stars: [null, null, null],
-      createdAt: "2026-11-09T18:00:00.000Z",
-      updatedAt: "2026-11-09T18:00:00.000Z",
-    },
-    [skater],
-    viewer,
-    selectGames
-  )
+  const savedLineup = {
+    id: "33333333-3333-4333-8333-333333333333",
+    teamId: "select",
+    title: "Typed name",
+    slots: { LW: [], C: [], RW: [], LD: [], RD: [], OUT: [] },
+    shareToken: null,
+    shareNotes: false,
+    notes: "KIDNOTE9 keep this with the coaches",
+    stars: [null, null, null],
+    createdAt: "2026-11-09T18:00:00.000Z",
+    updatedAt: "2026-11-09T18:00:00.000Z",
+  }
+  const saved = renderEditor(selectTeam, savedLineup, [skater], viewer, selectGames)
   assert.doesNotMatch(saved, /id="lu-game"|lu-schedule-empty/)
   assert.match(saved, /value="Typed name"/)
+  assert.match(saved, /Include coach's notes on the share link/)
+  assert.match(saved, /three stars show on the share link/)
+  assert.match(saved, /Coach's notes stay private unless you include them/)
+  assert.doesNotMatch(saved, /also shown on the share link/)
+  assert.match(saved, /id="lu-share-notes"/)
+  assert.doesNotMatch(saved, /id="lu-share-notes"[^>]*checked/)
+  assert.match(saved, /"shareNotes":false/)
+  assert.match(saved, /KIDNOTE9 keep this with the coaches/)
+  const optedIn = renderEditor(selectTeam, { ...savedLineup, shareNotes: true }, [skater], viewer, [])
+  assert.match(optedIn, /id="lu-share-notes"[^>]*checked/)
+  assert.match(optedIn, /"shareNotes":true/)
+  const shareSlots = { LW: ["12 Skater A"], C: [], RW: [], LD: [], RD: [], OUT: [] }
+  const hiddenShare = renderShared({
+    title: "Sat vs Hawks",
+    updatedAt: "2026-11-09T18:00:00.000Z",
+    goalies: [],
+    slots: shareSlots,
+    notes: "",
+    stars: ["12 Skater A", "", ""],
+  })
+  assert.match(hiddenShare, /Three stars/)
+  assert.match(hiddenShare, /player of the game/)
+  assert.match(hiddenShare, /12 Skater A/)
+  assert.doesNotMatch(hiddenShare, /Coach's notes|lu-notes-view|KIDNOTE9|id="lu-data"|id="lu-notes"/)
+  const shownShare = renderShared({
+    title: "Sat vs Hawks",
+    updatedAt: "2026-11-09T18:00:00.000Z",
+    goalies: [],
+    slots: shareSlots,
+    notes: "KIDNOTE9 keep this with the coaches",
+    stars: ["12 Skater A", "", ""],
+  })
+  assert.match(shownShare, /Coach's notes/)
+  assert.match(shownShare, /KIDNOTE9 keep this with the coaches/)
+  assert.match(shownShare, /Three stars/)
+  const shareNotesSql = fs.readFileSync(path.join(root, "db/migrations/015_lineup_share_notes.sql"), "utf8")
+  assert.match(shareNotesSql, /ADD COLUMN IF NOT EXISTS share_notes boolean NOT NULL DEFAULT false/)
+  assert.doesNotMatch(shareNotesSql, /UPDATE\s+lineups/i)
 
   const css = fs.readFileSync(path.join(root, "css/lineups.css"), "utf8")
   assert.match(css, /#lu-game \{ color-scheme: light;/)
@@ -259,6 +299,21 @@ async function main(): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, 900))
   assert.equal(emptyUi.posts.at(-1)?.url, "/api/lineups/team/select")
   assert.equal(emptyUi.posts.at(-1)?.title, "Still editable")
+  assert.equal(emptyUi.posts.at(-1)?.shareNotes, false)
+  const notesBox = emptyUi.dom.window.document.getElementById("lu-notes") as HTMLTextAreaElement
+  const shareBox = emptyUi.dom.window.document.getElementById("lu-share-notes") as HTMLInputElement
+  assert.equal(shareBox.checked, false)
+  notesBox.value = "KIDNOTE9 keep this with the coaches"
+  shareBox.checked = true
+  shareBox.dispatchEvent(new emptyUi.dom.window.Event("change", { bubbles: true }))
+  await new Promise((resolve) => setTimeout(resolve, 50))
+  assert.equal(emptyUi.posts.at(-1)?.shareNotes, true)
+  assert.equal(emptyUi.posts.at(-1)?.notes, "KIDNOTE9 keep this with the coaches")
+  shareBox.checked = false
+  shareBox.dispatchEvent(new emptyUi.dom.window.Event("change", { bubbles: true }))
+  await new Promise((resolve) => setTimeout(resolve, 50))
+  assert.equal(emptyUi.posts.at(-1)?.shareNotes, false)
+  assert.equal(emptyUi.posts.at(-1)?.notes, "KIDNOTE9 keep this with the coaches")
   emptyUi.dom.window.close()
 
   delete process.env.AUTH_SECRET

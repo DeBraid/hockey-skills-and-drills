@@ -189,6 +189,8 @@
 .lu-star-row select.set { border-color: #8a6a12; background: var(--chip); color: var(--ink); }
 .lu-notes-label { display: grid; gap: 0.25rem; font-weight: 600; }
 .lu-notes-label textarea { width: 100%; box-sizing: border-box; min-height: 8rem; font: inherit; font-size: 16px; font-weight: 400; padding: 0.5rem; border: 1px solid var(--line); border-radius: 10px; resize: vertical; }
+.lu-post .lu-check { margin-top: 0.55rem; font-weight: 600; }
+.lu-post .lu-check input { width: 1.15rem; height: 1.15rem; margin: 0; }
 @media (min-width: 760px) {
   .lu-star-row { grid-template-columns: 15rem 1fr; align-items: center; }
 }

@@ -293,6 +293,7 @@
   var titleInput = document.getElementById("lu-title");
   var printTitle = document.getElementById("lu-print-title");
   var notesInput = document.getElementById("lu-notes");
+  var shareNotesInput = document.getElementById("lu-share-notes");
   var stars = [0, 1, 2].map(function (i) { var id = lineup.stars && lineup.stars[i]; return id && players[id] ? id : null; });
 
   function poolIds() {
@@ -416,7 +417,13 @@
     queued = false;
     dirty = false;
     showSave("Saving…");
-    var body = { title: titleInput.value.trim(), slots: slots, notes: notesInput ? notesInput.value : "", stars: stars };
+    var body = {
+      title: titleInput.value.trim(),
+      slots: slots,
+      notes: notesInput ? notesInput.value : "",
+      stars: stars,
+      shareNotes: Boolean(shareNotesInput && shareNotesInput.checked)
+    };
     var request = lineup.id ? api("PATCH", "/api/lineups/" + lineup.id, body) : api("POST", API, body);
     request
       .then(function (result) {
@@ -612,10 +619,13 @@
   });
   titleInput.addEventListener("blur", function () { if (dirty) saveNow(); });
 
-  // ---------- after the game: notes + three stars (private) ----------
+  // ---------- after the game: notes stay private unless the coach includes them ----------
   if (notesInput) {
     notesInput.addEventListener("input", function () { markDirty(1200); });
     notesInput.addEventListener("blur", function () { if (dirty) saveNow(); });
+  }
+  if (shareNotesInput) {
+    shareNotesInput.addEventListener("change", function () { markDirty(); });
   }
   var starSelects = Array.prototype.slice.call(document.querySelectorAll("select[data-star]"));
   function renderStars() {
