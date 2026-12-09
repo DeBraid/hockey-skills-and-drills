@@ -40,6 +40,27 @@ def esc(value: str) -> str:
     return html.escape(value, quote=True)
 
 
+URL_RE = re.compile(r"https://[^\s<>\"']+")
+
+
+def linkify(value: str) -> str:
+    """Escape text, then turn a bare https URL into a link.
+
+    Used for coaching points and steps so a drill can credit its source.
+    """
+    pieces = []
+    last = 0
+    for match in URL_RE.finditer(value):
+        pieces.append(esc(value[last : match.start()]))
+        raw = match.group(0)
+        url = raw.rstrip(".,);")
+        pieces.append(f'<a href="{esc(url)}" rel="noopener">{esc(url)}</a>')
+        pieces.append(esc(raw[len(url) :]))
+        last = match.end()
+    pieces.append(esc(value[last:]))
+    return "".join(pieces)
+
+
 def valid_added(value: object) -> bool:
     if not isinstance(value, str) or not ADDED_RE.match(value):
         return False
@@ -614,8 +635,8 @@ def write_drill_html(
     slug = drill["slug"]
     png = ROOT / "media" / slug / media_name(slug, "png")
     width, height = png_size(png)
-    points = "\n".join(f"        <li>{esc(point)}</li>" for point in drill["coachingPoints"])
-    steps = "\n".join(f"        <li>{esc(step)}</li>" for step in drill["steps"])
+    points = "\n".join(f"        <li>{linkify(point)}</li>" for point in drill["coachingPoints"])
+    steps = "\n".join(f"        <li>{linkify(step)}</li>" for step in drill["steps"])
     game_points_html = ""
     game_steps_html = ""
     if drill.get("tacticsViews"):

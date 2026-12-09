@@ -30,6 +30,7 @@ Open the Excalidraw file above in [Excalidraw](https://excalidraw.com) to change
 
 ## Related drills
 
+- [Run Ragged Small Area Game](run-ragged-small-area-game.md)
 - [Rondo Passing Progressions](rondo-passing.md)
 - [Triangle Passing on the Move](triangle-passing-on-the-move.md)
 - [Sharks and Minnows](sharks-and-minnows.md)
