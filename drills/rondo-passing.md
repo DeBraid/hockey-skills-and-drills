@@ -29,4 +29,5 @@ The drill page embeds the HTML animation. The PNG is the still diagram and the h
 ## Related drills
 
 - [Keep Away with a Neutral Bumper](keep-away-neutral-bumper.md)
+- [Run Ragged Small Area Game](run-ragged-small-area-game.md)
 

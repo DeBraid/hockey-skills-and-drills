@@ -698,7 +698,7 @@
         "Progression 4: two defenders, one puck. Rotate defenders every 30-60 seconds; 5+ passes in a row scores a point."
       ],
       "excalidrawUrl": "https://excalidraw.com/#json=1iQYrQZ1I5S0RjrQhcTch,13-N7oyKVGGFOjJQSDirxg",
-      "related": ["keep-away-neutral-bumper"]
+      "related": ["keep-away-neutral-bumper", "run-ragged-small-area-game"]
     },
     {
       "slug": "zone-entry-delay",
@@ -2158,7 +2158,7 @@
         "On a turnover, B flips and plays for the new puck team. The coach feeds a new puck if it leaves the area.",
         "Progression: one-touch passing, or B must touch every other pass."
       ],
-      "related": ["rondo-passing", "triangle-passing-on-the-move", "sharks-and-minnows"]
+      "related": ["run-ragged-small-area-game", "rondo-passing", "triangle-passing-on-the-move", "sharks-and-minnows"]
     },
     {
       "slug": "two-v-two-down-low",
@@ -2418,6 +2418,36 @@
         "explosive-starts-race",
         "one-foot-glides"
       ]
+    },
+    {
+      "slug": "run-ragged-small-area-game",
+      "added": "2026-12-09",
+      "title": "Run Ragged Small Area Game",
+      "skillGroup": "Passing",
+      "subtitle": "Three forwards pass and move to the open cone. One defender keeps a stick on the ice. Five passes, then shoot.",
+      "blurb": "A small-area passing game for U11, in front of the net. Four cones make a square about 20 feet apart. Three forwards start at three of the cones with one puck, and one defender starts in the middle. Pass, then skate to the empty cone so you are moving without the puck. Five passes in a row earns a shot. The defender keeps a stick on the ice and tries to take the pass away. When the forwards move well, take the cones away or add a second defender. Source: IceHockeySystems (https://www.icehockeysystems.com/hockey-drills/run-ragged-small-area-game).",
+      "diagramAlt": "Zone diagram of Run Ragged Small Area Game. Four orange cones make a square in front of the net. Three O forwards start at three cones, with the bottom-right cone open, and one X stands in the middle. Numbered passes 1 to 5 go around and across the square. A blue arrow shows the passer skating to the open cone, and a shot goes from the top-right O toward the net. The coach stands at the blue line with pucks, and a goalie is in the net.",
+      "tags": ["small-area-game", "passing"],
+      "excalidrawUrl": null,
+      "coachingPoints": [
+        "After you pass, skate to the open cone. Do not stand still.",
+        "Know where you will pass before the puck gets to your stick.",
+        "Fake a pass to move the defender, then play the open side.",
+        "Defender: stick on the ice, in the passing lane. Use short stops and starts.",
+        "Count the passes out loud. Five in a row, then you can shoot.",
+        "Keep score. If the defender breaks it up, the coach gives the forwards a new puck and play keeps going.",
+        "Make the square bigger or smaller. When moving without the puck looks easy, take the cones away and let them skate anywhere. Add a second defender so it is 3 vs 2."
+      ],
+      "steps": [
+        "Set four cones in a square in front of the net, about 20 feet apart. Three forwards each start at a cone. One cone is open. One defender starts in the middle. One puck.",
+        "On the whistle, the player with the puck passes to a teammate, then skates to the open cone.",
+        "Every time someone passes, they leave for the cone nobody is on.",
+        "After five passes in a row, the forwards can shoot on net.",
+        "The defender tries to intercept. If the play is broken up, the coach gives a forward a new puck and they start the count again. Keep score.",
+        "Progressions: change the size of the square. Take the cones away and let the forwards move freely. Add a second defender for a 3 vs 2.",
+        "Source: IceHockeySystems, https://www.icehockeysystems.com/hockey-drills/run-ragged-small-area-game."
+      ],
+      "related": ["keep-away-neutral-bumper", "rondo-passing", "triangle-passing-on-the-move"]
     }
   ]
 }

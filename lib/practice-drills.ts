@@ -390,5 +390,10 @@ export const PRACTICE_DRILLS: Record<string, PracticeDrill> = {
     "title": "Tight Turn, Then Explode",
     "png": "/media/tight-turn-then-explode/tight-turn-then-explode.png",
     "alt": "Half-ice diagram of Tight Turn, Then Explode. Three skaters start in lanes at the red line and a coach stands near the far dots. Arrow 1 skates each lane toward the coach. Arrow 2 is a tight U-turn near the coach. Arrow 3 is the explosive skate back to the red line."
+  },
+  "run-ragged-small-area-game": {
+    "title": "Run Ragged Small Area Game",
+    "png": "/media/run-ragged-small-area-game/run-ragged-small-area-game.png",
+    "alt": "Zone diagram of Run Ragged Small Area Game. Four orange cones make a square in front of the net. Three O forwards start at three cones, with the bottom-right cone open, and one X stands in the middle. Numbered passes 1 to 5 go around and across the square. A blue arrow shows the passer skating to the open cone, and a shot goes from the top-right O toward the net. The coach stands at the blue line with pucks, and a goalie is in the net."
   }
 }

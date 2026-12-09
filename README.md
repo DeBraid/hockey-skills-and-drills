@@ -638,6 +638,14 @@ A simple reaction drill for acceleration. Skaters start in three lanes at the re
 
 [Note](drills/tight-turn-then-explode.md) · [Drill page](drills/tight-turn-then-explode/) · [Animation](media/tight-turn-then-explode/tight-turn-then-explode-anim.html) · [PNG](media/tight-turn-then-explode/tight-turn-then-explode.png) · [Excalidraw](media/tight-turn-then-explode/tight-turn-then-explode.excalidraw)
 
+### [Run Ragged Small Area Game](drills/run-ragged-small-area-game.md)
+
+A small-area passing game for U11, in front of the net. Four cones make a square about 20 feet apart. Three forwards start at three of the cones with one puck, and one defender starts in the middle. Pass, then skate to the empty cone so you are moving without the puck. Five passes in a row earns a shot. The defender keeps a stick on the ice and tries to take the pass away. When the forwards move well, take the cones away or add a second defender. Source: IceHockeySystems (https://www.icehockeysystems.com/hockey-drills/run-ragged-small-area-game).
+
+**Tags:** `small-area-game`, `passing`
+
+[Note](drills/run-ragged-small-area-game.md) · [Drill page](drills/run-ragged-small-area-game/) · [Animation](media/run-ragged-small-area-game/run-ragged-small-area-game-anim.html) · [PNG](media/run-ragged-small-area-game/run-ragged-small-area-game.png) · [Excalidraw](media/run-ragged-small-area-game/run-ragged-small-area-game.excalidraw)
+
 
 ## Add a drill
 
