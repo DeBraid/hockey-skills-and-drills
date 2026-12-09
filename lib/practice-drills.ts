@@ -394,6 +394,6 @@ export const PRACTICE_DRILLS: Record<string, PracticeDrill> = {
   "run-ragged-small-area-game": {
     "title": "Run Ragged Small Area Game",
     "png": "/media/run-ragged-small-area-game/run-ragged-small-area-game.png",
-    "alt": "Zone diagram of Run Ragged Small Area Game. Four orange cones make a square in front of the net. Three O forwards start at three cones, with the bottom-right cone open, and one X stands in the middle. Numbered passes 1 to 5 go around and across the square. A blue arrow shows the passer skating to the open cone, and a shot goes from the top-right O toward the net. The coach stands at the blue line with pucks, and a goalie is in the net."
+    "alt": "Zone diagram of Run Ragged Small Area Game, played inside the bottom faceoff circle. Four orange cones sit on the circle at its corners around the dot. Three F forwards stand at three cones and the bottom-right cone is open. A red D stands on the dot. A net and goalie sit just outside the circle on the boards side, and the coach with pucks stands on the opposite side of the circle. A dashed pass goes up to the next cone and a blue arrow skates along the circle to the open cone."
   }
 }
