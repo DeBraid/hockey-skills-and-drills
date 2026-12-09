@@ -1,12 +1,12 @@
 # Run Ragged Small Area Game
 
-Inside one faceoff circle. Pass, then skate to the open cone. If that cone is across the circle, skate across. Five passes, then shoot.
+Both circles at once. Pass, then skate to the open cone. If it is across the circle, skate across, then shoot.
 
 **Tags:** `small-area-game`, `passing`
 
 [All drills](../README.md) · [Drill page](run-ragged-small-area-game/) · [Animation](../media/run-ragged-small-area-game/run-ragged-small-area-game-anim.html) · [PNG](../media/run-ragged-small-area-game/run-ragged-small-area-game.png) · [Excalidraw](../media/run-ragged-small-area-game/run-ragged-small-area-game.excalidraw)
 
-![Zone diagram of Run Ragged Small Area Game, played inside the bottom faceoff circle. Four orange cones sit on the circle at its corners around the dot. Three F forwards stand at three cones and the bottom-right cone is open. A red D stands on the dot. A net and goalie sit just outside the circle on the boards side, and the coach with pucks stands on the opposite side of the circle. A dashed pass goes up to the next cone and a blue arrow skates along the circle to the open cone.](../media/run-ragged-small-area-game/run-ragged-small-area-game.png)
+![Cross-ice diagram of one end, with the end boards at the top and both faceoff circles side by side. Each circle has four orange cones at the corners. The left circle has three blue F and a red D, with a net and black goalie on the left boards. The right circle mirrors it: three red F, a blue D, and a net and goalie on the right boards. A black coach with pucks stands between the circles. Each side shows a pass to the next cone and a skate to the open cone.](../media/run-ragged-small-area-game/run-ragged-small-area-game.png)
 
 The drill page embeds the HTML animation. The PNG is the still diagram and the home-page thumbnail.
 
@@ -19,20 +19,19 @@ The drill page embeds the HTML animation. The PNG is the still diagram and the h
 - Defender: keep your stick on the ice. Use stops and starts to take away the pass.
 - Count the passes out loud. Five in a row, then shoot on the goalie.
 - Keep score. If the defender breaks it up, the coach puts in a new puck and play keeps going.
-- You can run it at both nets at once: a circle on each side, coach in the middle.
+- Both circles go at the same time. The coach in the middle feeds both groups.
 - When moving without the puck looks easy, take the cones away. Add a second defender so it is 3 on 2.
 
 ## How it runs
 
-1. Use one faceoff circle. Put four cones on the circle at the corners, so they make a square around the dot. Three forwards start at three cones. One cone is open. The defender starts in the middle.
-2. Put a net and a goalie just outside the circle on the boards side, facing the circle. The coach stands just outside the circle on the opposite side, with the pucks.
-3. Coach says go and puts the puck in.
-4. Pass to a teammate at the next cone, then skate to the open cone.
+1. Cross-ice in one end, end boards at the top. Both faceoff circles run at the same time. Four cones on each circle, at the corners, around the dot.
+2. Left circle: three blue forwards and one red defender. The net and goalie are just outside the circle on the left boards. Right circle: three red forwards and one blue defender, with the net and goalie on the right boards.
+3. The coach stands between the circles with the pucks and feeds both groups.
+4. Coach says go. In each circle, pass to a teammate at the next cone, then skate to the open cone.
 5. If the open cone is not beside you, skate across the circle to it.
-6. Defender: stick on the ice, and use short stops and starts. After five passes in a row, shoot on the goalie. If the defender breaks it up, the coach puts in a new puck. Keep score.
-7. Run it at both nets at once: both faceoff circles, a net on each boards side, three forwards and one defender in each circle, and the coach with the pucks in the middle.
-8. Progressions: take the cones away and let the forwards move anywhere in the circle. Add a second defender so it is 3 on 2.
-9. Source: IceHockeySystems, https://www.icehockeysystems.com/hockey-drills/run-ragged-small-area-game.
+6. Defender: stick on the ice, and use short stops and starts. After five passes in a row, shoot on your goalie. If the defender breaks it up, the coach puts in a new puck. Keep score.
+7. Progressions: take the cones away and let the forwards move anywhere in the circle. Add a second defender so it is 3 on 2.
+8. Source: IceHockeySystems, https://www.icehockeysystems.com/hockey-drills/run-ragged-small-area-game.
 
 Open the Excalidraw file above in [Excalidraw](https://excalidraw.com) to change the diagram.
 
