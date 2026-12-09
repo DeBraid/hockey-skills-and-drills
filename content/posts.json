@@ -69,6 +69,129 @@
         ]
       },
       {
+        "h": "Stops, starts and turns: what to look for",
+        "p": [
+          "Games are full of stopping, starting and turning. Skating coach Paul Matheson says the modern game is more explosive than long, gliding skating. Here are the basics, in plain words, with a video of each so you can see it on the ice. Don't worry if it looks messy at U8. Matheson starts these skills that young on purpose: \"It's not pretty... they'll be better for a U11.\""
+        ],
+        "subsections": [
+          {
+            "h": "1. Stopping",
+            "p": [
+              "A **hockey stop** means turning your skates sideways and scraping the ice so you stop fast, with snow flying."
+            ],
+            "bullets": [
+              "Bend your knees deep and keep your feet about shoulder-width apart.",
+              "Scrape with the front of your feet, not your heels. Heels dig in and turn you instead of stopping you. *(Skating coach Laura Stamm)*",
+              "Look and point your stick where you want to go next."
+            ],
+            "videos": [
+              {
+                "id": "ukT13M5sqHw",
+                "title": "A hockey stop and quick restart (1 min)"
+              }
+            ],
+            "drills": ["stops-and-starts"]
+          },
+          {
+            "h": "2. Getting going again",
+            "p": [
+              "Out of a stop, the first few steps decide who wins the race to the puck."
+            ],
+            "bullets": [
+              "Take the first 2 or 3 steps on your **toes** (the front of the blade, on the inside edge) with your heels off the ice. If the whole blade is down, the skate glides and you slow down. *(Laura Stamm Power Skating)*",
+              "Use a **V-start**: heels together, toes and knees pointing out like a duck.",
+              "Push forward, not up. Stay low and lean forward.",
+              "Think \"stop and go\" as one move, not two."
+            ],
+            "videos": [
+              {
+                "id": "zk7XA3Xq3ms",
+                "title": "A V-start (starts at 1:07)",
+                "start": 67
+              },
+              {
+                "id": "zk7XA3Xq3ms",
+                "title": "Leaving a hockey stop with a **crossover** start (starts at 3:10)",
+                "start": 190
+              }
+            ],
+            "note": "*A crossover is when one foot steps over the other.*",
+            "drills": ["explosive-starts-race"]
+          },
+          {
+            "h": "3. Tight turns",
+            "p": [
+              "A **tight turn** is a quick, small turn to change direction, like cutting back on a player. It uses your **edges**, the thin sides of the skate blade that grip the ice."
+            ],
+            "bullets": [
+              "Knees bent, low and steady. Keep your head up.",
+              "Lean your legs into the turn, but keep your shoulders from leaning in with them. *(Laura Stamm Power Skating)*",
+              "Don't coast into the turn. Keep pushing right up to it."
+            ],
+            "videos": [
+              {
+                "id": "iRofQkyh7rM",
+                "title": "A tight turn (1 min)"
+              },
+              {
+                "id": "Ln3ZnjqJge0",
+                "title": "Four ways to tight turn, starting at the first one (3:27)",
+                "start": 207
+              }
+            ],
+            "drills": ["tight-turns-dots"]
+          },
+          {
+            "h": "4. Pivots",
+            "p": [
+              "A **pivot** is switching from skating forwards to backwards, or backwards to forwards, without stopping. Players use it a lot when defending."
+            ],
+            "bullets": [
+              "Keep your feet moving through the pivot. No pause.",
+              "Open your hips toward where you're going, then push hard. Don't just step.",
+              "Come out on the same line you went in on. Don't swing wide."
+            ],
+            "videos": [
+              {
+                "id": "yOgHqZVQiqs",
+                "title": "Forwards to backwards (1 min)"
+              },
+              {
+                "id": "p6xnTy4fM9A",
+                "title": "Backwards to forwards (1:30)"
+              }
+            ],
+            "drills": ["figure-8-pivots", "crossover-circles-pivots"],
+            "drillSep": " or "
+          },
+          {
+            "h": "5. Speeding up out of a turn or pivot",
+            "p": [
+              "Matheson says \"most turns are going to finish with necessary explosion\". A good turn ends with a burst of speed."
+            ],
+            "bullets": [
+              "Start your quick steps at the top of the turn, not the end. Waiting makes you leave slower than you came in. *(iTrain Hockey)*",
+              "Don't sit back on your heels. Stay springy in the knees and ankles. *(Matheson)*",
+              "Land the first step on your toes and push hard. Laura Stamm Power Skating shows this gains almost a full stride."
+            ],
+            "videos": [
+              {
+                "id": "zk7XA3Xq3ms",
+                "title": "A tight turn exit on the toes, side by side with a skater who glides (starts at 4:36)",
+                "start": 276
+              }
+            ],
+            "drills": ["tight-turn-then-explode"]
+          },
+          {
+            "h": "What to remember",
+            "p": [
+              "Keep it playful: races, whistles and \"go when I point\" games work better than long lines. Slow and correct first, then fast. It can take thousands of tries before it happens on its own in games, so be patient."
+            ]
+          }
+        ]
+      },
+      {
         "h": "What a good session looks like",
         "bullets": [
           "30 minutes, twice a week, in small groups of 3 or 4, so no one burns out.",
