@@ -22,6 +22,7 @@ LINK_RE = re.compile(r"(?:href|src|poster)=\"([^\"]+)\"|\[[^\]]*\]\(([^)\s]+)\)"
 MP4_NAME_RE = re.compile(r"[\w.-]+\.mp4", re.IGNORECASE)
 CLIP_FILE_RE = re.compile(r"[\w.-]+\.mp4")
 CLIP_POSTER_RE = re.compile(r"[\w.-]+\.(?:jpg|jpeg|png)")
+YOUTUBE_ID_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
 VIEWBOX_RE = re.compile(r"<svg\b[^>]*\bviewBox=\"([^\"]+)\"")
 FONT_FILES = ("Virgil.woff2", "Virgil-OFL.txt")
 SERIES_NOTES = {
@@ -581,6 +582,40 @@ CLIP_STYLE = """  <style>
       font-size: 0.95rem;
       line-height: 1.45;
       text-align: center;
+    }
+  </style>
+"""
+
+# Inlined on a post that embeds YouTube, for the same reason as CLIP_STYLE:
+# the shared stylesheet hash stays put, so other pages are not rewritten.
+POST_VIDEO_STYLE = """  <style>
+    .post-page > h3 {
+      margin: 1.35rem 0 0.45rem;
+      font-size: 1.05rem;
+      line-height: 1.3;
+    }
+    .post-video {
+      margin: 0.35rem 0 1.15rem;
+    }
+    .post-video-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #0e1824;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .post-video-frame iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .post-video figcaption {
+      margin: 0.55rem 0 0;
+      font-size: 0.95rem;
+      line-height: 1.45;
     }
   </style>
 """
@@ -1342,7 +1377,7 @@ TERMS_BODY = f"""  <main id="content" class="wrap-read legal-page">
 
 
 def post_html(text: str, by_slug: dict) -> str:
-    """Escape text, then turn {drill:slug} and [label](https://...) into links."""
+    """Escape text, then turn {drill:slug}, [label](https://...), **bold** and *italic* into HTML."""
     out = esc(text)
     def drill_link(match):
         slug = match.group(1)
@@ -1351,7 +1386,14 @@ def post_html(text: str, by_slug: dict) -> str:
         return f'<a href="../../drills/{slug}/">{esc(by_slug[slug]["title"])}</a>'
     out = re.sub(r"\{drill:([a-z0-9-]+)\}", drill_link, out)
     out = re.sub(r"\[([^\]]+)\]\((https://[^)\s]+)\)", r'<a href="\2" rel="noopener">\1</a>', out)
+    out = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", out)
+    out = re.sub(r"\*(.+?)\*", r"<em>\1</em>", out)
     return out
+
+
+def post_plain(text: str) -> str:
+    """Drop **bold** and *italic* markers for an attribute value."""
+    return text.replace("**", "").replace("*", "")
 
 
 def load_posts() -> list[dict]:
@@ -1412,6 +1454,96 @@ def post_clip_figure(drill: dict, prefix: str = "../../") -> str:
     )
 
 
+def post_video_urls(video: dict, label: str) -> tuple[str, str, str]:
+    """Return the nocookie embed src, the watch-page fallback, and the plain title."""
+    vid = video.get("id") if isinstance(video, dict) else None
+    title = video.get("title") if isinstance(video, dict) else None
+    if not isinstance(vid, str) or not YOUTUBE_ID_RE.fullmatch(vid):
+        raise SystemExit(f"{label} video id must be an 11-character YouTube id")
+    if not isinstance(title, str) or not title.strip():
+        raise SystemExit(f"{label} video needs a title")
+    start = video.get("start")
+    if "start" in video and (type(start) is not int or start < 1):
+        raise SystemExit(f"{label} video start must be a positive number of seconds")
+    src = f"https://www.youtube-nocookie.com/embed/{vid}"
+    watch = f"https://www.youtube.com/watch?v={vid}"
+    if start is not None:
+        src += f"?start={start}"
+        watch += f"&t={start}s"
+    return src, watch, post_plain(title)
+
+
+def post_video_figure(video: dict, by_slug: dict, label: str) -> str:
+    src, watch, plain = post_video_urls(video, label)
+    return (
+        f'    <figure class="post-video">\n'
+        f'      <div class="post-video-frame">\n'
+        f'        <iframe src="{esc(src)}" title="{esc(plain)}" loading="lazy" '
+        f'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" '
+        f'referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>\n'
+        f"      </div>\n"
+        f'      <figcaption><a href="{esc(watch)}" rel="noopener">{post_html(video["title"], by_slug)}</a></figcaption>\n'
+        f"    </figure>"
+    )
+
+
+def post_try_line(block: dict, by_slug: dict, label: str) -> str:
+    slugs = block.get("drills") or []
+    if not slugs:
+        return ""
+    sep = block.get("drillSep", ", ")
+    if sep not in (", ", " or "):
+        raise SystemExit(f"{label} drillSep must be ', ' or ' or '")
+    links = []
+    for slug in slugs:
+        if slug not in by_slug:
+            raise SystemExit(f"{label} links unknown drill {slug}")
+        links.append(f'<a href="../../drills/{slug}/">{esc(by_slug[slug]["title"])}</a>')
+    return f'    <p class="post-drills"><strong>Try it:</strong> {sep.join(links)}</p>'
+
+
+def render_post_block(block: dict, by_slug: dict, post_slug: str, heading: str) -> list[str]:
+    """One h2 section, or an h3 part inside it. Same order as the rest of the post."""
+    if heading not in {"h2", "h3"}:
+        raise SystemExit(f"{post_slug} has a bad heading {heading}")
+    label = f"{post_slug} {heading} {block.get('h', '')!r}"
+    if not isinstance(block.get("h"), str) or not block["h"].strip():
+        raise SystemExit(f"{post_slug} section is missing a heading")
+    parts = [f'    <{heading}>{esc(block["h"])}</{heading}>']
+    for para in block.get("p") or []:
+        parts.append(f"    <p>{post_html(para, by_slug)}</p>")
+    if block.get("bullets"):
+        items = "\n".join(f"      <li>{post_html(item, by_slug)}</li>" for item in block["bullets"])
+        parts.append(f"    <ul>\n{items}\n    </ul>")
+    videos = block.get("videos") or []
+    if videos:
+        parts.append('    <p class="post-drills"><strong>Watch:</strong></p>')
+        for video in videos:
+            parts.append(post_video_figure(video, by_slug, label))
+    note = block.get("note")
+    if note:
+        if not isinstance(note, str):
+            raise SystemExit(f"{label} note must be a string")
+        parts.append(f"    <p>{post_html(note, by_slug)}</p>")
+    try_line = post_try_line(block, by_slug, label)
+    if try_line:
+        parts.append(try_line)
+    shown = section_clip_drill(block, by_slug, post_slug) if heading == "h2" else None
+    if shown:
+        parts.append(post_clip_figure(shown))
+    return parts
+
+
+def post_has_videos(post: dict) -> bool:
+    for section in post["sections"]:
+        if section.get("videos"):
+            return True
+        for sub in section.get("subsections") or []:
+            if sub.get("videos"):
+                return True
+    return False
+
+
 def write_posts(data: dict) -> None:
     posts = load_posts()
     by_slug = {drill["slug"]: drill for drill in data["drills"]}
@@ -1451,20 +1583,9 @@ def write_posts(data: dict) -> None:
         src = post["source"]
         parts = []
         for section in post["sections"]:
-            parts.append(f'    <h2>{esc(section["h"])}</h2>')
-            for para in section.get("p") or []:
-                parts.append(f"    <p>{post_html(para, by_slug)}</p>")
-            if section.get("bullets"):
-                items = "\n".join(f"      <li>{post_html(item, by_slug)}</li>" for item in section["bullets"])
-                parts.append(f"    <ul>\n{items}\n    </ul>")
-            links = ", ".join(
-                f'<a href="../../drills/{d}/">{esc(by_slug[d]["title"])}</a>' for d in section.get("drills") or []
-            )
-            if links:
-                parts.append(f'    <p class="post-drills"><strong>Try it:</strong> {links}</p>')
-            shown = section_clip_drill(section, by_slug, slug)
-            if shown:
-                parts.append(post_clip_figure(shown))
+            parts.extend(render_post_block(section, by_slug, slug, "h2"))
+            for sub in section.get("subsections") or []:
+                parts.extend(render_post_block(sub, by_slug, slug, "h3"))
         notes = post.get("drillNotes") or {}
         drill_cards = []
         for dslug in post_drill_slugs(post):
@@ -1515,6 +1636,8 @@ def write_posts(data: dict) -> None:
         extra_head = social.replace("<!--practice-social-->\n", "").replace("\n<!--/practice-social-->", "") + "\n"
         if any(section.get("clip") for section in post["sections"]):
             extra_head += CLIP_STYLE
+        if post_has_videos(post):
+            extra_head += POST_VIDEO_STYLE
         (page_dir / "index.html").write_text(
             page_shell(post["title"] + " · Hockey Skills & Drills", "../../", body, page="posts", extra_head=extra_head),
             encoding="utf-8",
@@ -1816,6 +1939,7 @@ def check_output(drills: list[dict]) -> None:
         if "Fork or star" in text or "github.com" in text.lower():
             raise SystemExit(f"{html_path.relative_to(ROOT)} should not link GitHub or offer edits")
     assert_post_clips({drill["slug"]: drill for drill in drills})
+    assert_post_videos()
 
 
 def assert_clip_page(drill: dict, page: str) -> None:
@@ -1894,6 +2018,37 @@ def assert_post_clips(by_slug: dict[str, dict]) -> None:
                 raise SystemExit(f"{label} should link the drill, not repeat the clip source")
         if needs_style and CLIP_STYLE not in page:
             raise SystemExit(f"{post['slug']} is missing the clip player style")
+
+
+def assert_post_videos() -> None:
+    for post in load_posts():
+        page_path = ROOT / "posts" / post["slug"] / "index.html"
+        page = page_path.read_text(encoding="utf-8")
+        videos = []
+        blocks = []
+        for section in post["sections"]:
+            blocks.append(section)
+            blocks.extend(section.get("subsections") or [])
+        for block in blocks:
+            videos.extend(block.get("videos") or [])
+            for slug in block.get("drills") or []:
+                href = f'href="../../drills/{slug}/"'
+                if href not in page:
+                    raise SystemExit(f"{post['slug']} is missing the drill link for {slug}")
+        if not videos:
+            if "youtube-nocookie.com" in page:
+                raise SystemExit(f"{post['slug']} embeds YouTube without a video entry")
+            continue
+        if POST_VIDEO_STYLE not in page:
+            raise SystemExit(f"{post['slug']} is missing the video embed style")
+        for video in videos:
+            src, watch, plain = post_video_urls(video, post["slug"])
+            iframe = f'src="{esc(src)}" title="{esc(plain)}" loading="lazy"'
+            if iframe not in page:
+                raise SystemExit(f"{post['slug']} is missing the embed for {plain}")
+            fallback = f'href="{esc(watch)}"'
+            if fallback not in page:
+                raise SystemExit(f"{post['slug']} is missing the fallback link for {plain}")
 
 
 def publish_site(library: list[dict] | None = None) -> None:

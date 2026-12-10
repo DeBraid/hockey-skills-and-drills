@@ -534,6 +534,7 @@ async function main(): Promise<void> {
   assert.match(csp.value, /font-src 'self'/)
   assert.match(csp.value, /script-src 'self' 'unsafe-inline'/)
   assert.match(csp.value, /frame-ancestors 'self'/)
+  assert.match(csp.value, /frame-src 'self' https:\/\/www\.youtube-nocookie\.com/)
   assert.match(allHeaders.map((header) => header.key).join(" "), /X-Content-Type-Options/)
   assert.match(allHeaders.map((header) => header.key).join(" "), /Referrer-Policy/)
   assert.match(allHeaders.map((header) => header.key).join(" "), /Permissions-Policy/)
