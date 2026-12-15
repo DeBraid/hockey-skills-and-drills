@@ -27,6 +27,21 @@ function focusedTeams(dom: JSDOM, selector: string): string[] {
   )
 }
 
+function contentOrder(html: string): string[] {
+  const dom = new JSDOM(html)
+  const main = dom.window.document.querySelector("main.sheet")
+  assert.ok(main)
+  const order = [...main.children].map((el) => {
+    if (el.tagName === "NAV") return "nav"
+    if (el.tagName === "HEADER") return "header"
+    if (el.tagName === "FOOTER") return "footer"
+    if (el.id) return el.id
+    return el.getAttribute("aria-labelledby") || el.getAttribute("aria-label") || el.tagName.toLowerCase()
+  })
+  dom.window.close()
+  return order
+}
+
 function standingsRow(dom: JSDOM, team: string): HTMLElement {
   const row = dom.window.document.querySelector(`.st-row[data-team="${team}"]`)
   assert.ok(row, `missing standings row for ${team}`)
@@ -159,6 +174,21 @@ async function main(): Promise<void> {
   assert.doesNotMatch(html, /\bFAL\b/)
   assert.match(html, /@media \(min-width: 700px\)/)
   assert.match(html, /body \{ font-size: 17px; \}/)
+  assert.match(html, /The playoff log below keeps its own totals/)
+  assert.doesNotMatch(html, /The playoff log above/)
+  assert.match(html, /The league snapshot above keeps its own totals/)
+  assert.doesNotMatch(html, /The league snapshot below/)
+  assert.deepEqual(contentOrder(html), [
+    "nav",
+    "header",
+    "h-standings",
+    "h-skaters",
+    "h-teams",
+    "h-goalies",
+    "Season summary",
+    "house-log",
+    "footer",
+  ])
 
   // Rendered HTML for Select includes West Niagara focus, empty goalies fallback, and noindex.
   const selectHtml = renderU11StatsPage(SELECT_SAMPLE, U11_SELECT_CONFIG)
@@ -169,6 +199,17 @@ async function main(): Promise<void> {
   assert.match(selectHtml, /No goalie stats loaded yet/)
   assert.match(selectHtml, /7 team-gp/)
   assert.doesNotMatch(selectHtml, /otp/i)
+  assert.doesNotMatch(selectHtml, /playoff log/)
+  assert.deepEqual(contentOrder(selectHtml), [
+    "nav",
+    "header",
+    "h-standings",
+    "h-skaters",
+    "h-teams",
+    "h-goalies",
+    "Season summary",
+    "footer",
+  ])
 
   // Goalie numeric coercion, omitted jersey numbers, and optional team roster.
   const selectFilled: LeagueStatsRecord = {
@@ -210,6 +251,17 @@ async function main(): Promise<void> {
   assert.doesNotMatch(filledHtml, /#null/)
   assert.match(filledHtml, /id="h-roster"/)
   assert.match(filledHtml, /SkaterAce/)
+  assert.deepEqual(contentOrder(filledHtml), [
+    "nav",
+    "header",
+    "h-standings",
+    "h-skaters",
+    "h-teams",
+    "h-roster",
+    "h-goalies",
+    "Season summary",
+    "footer",
+  ])
   assert.doesNotMatch(filledHtml, /SV%/)
   assert.doesNotMatch(filledHtml, /otp/i)
 

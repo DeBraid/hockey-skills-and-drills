@@ -545,7 +545,7 @@ export function renderHouseGameLog(data: HouseLog = log): string {
   return `<section class="block" id="house-log" aria-labelledby="h-results">
     <div class="block-head">
       <h2 id="h-results">Stars playoff log</h2>
-      <p class="legend">Round robin results for the Stars. The league snapshot below keeps its own totals. Regular-season games are not in this log.</p>
+      <p class="legend">Round robin results for the Stars. The league snapshot above keeps its own totals. Regular-season games are not in this log.</p>
     </div>
     ${games}
     <h3 class="log-h">Stars playoff scoring</h3>
