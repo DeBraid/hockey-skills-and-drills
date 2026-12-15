@@ -538,16 +538,12 @@ export function renderU11StatsPage(
       <p class="subtitle">${esc(config.subtitle)}</p>
     </header>
 
-    ${macroHtml}
-
-    ${config.key === U11_HOUSE_CONFIG.key ? renderHouseGameLog() : ""}
-
     <section class="block" aria-labelledby="h-standings">
       <div class="block-head">
         <h2 id="h-standings">Standings &amp; Goal Balance</h2>
         ${
           config.key === U11_HOUSE_CONFIG.key
-            ? `<p class="legend">League snapshot. The playoff log above keeps its own totals.</p>`
+            ? `<p class="legend">League snapshot. The playoff log below keeps its own totals.</p>`
             : ""
         }
         <p class="legend">
@@ -656,6 +652,10 @@ export function renderU11StatsPage(
           : ""
       }
     </section>
+
+    ${macroHtml}
+
+    ${config.key === U11_HOUSE_CONFIG.key ? renderHouseGameLog() : ""}
 
     <footer class="colophon muted">
       <p>Source: ${esc(sourceLabel)} · Pulled ${esc(pulledLabel)}. ${esc(config.colophonNote)}</p>
