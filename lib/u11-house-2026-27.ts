@@ -3,7 +3,11 @@
 //   goals[].assists — null means unknown, not zero. An array of public names means known. [] means unassisted.
 //   goals[].scorer — null on five Stars goals until the clock is matched, then remove that name from unmatched_scorers.
 //   penalties[].player and goalie — null until known.
-//   playoff_standings Spitfires gf and ga — null until that score is known.
+// Fill in later on game U11-P4:
+//   goals[].assists — null means unknown.
+//   Hurricanes goals[].clock and goals[].scorer — null until known. Those goals follow the Stars goals of the same period and are not a timeline.
+//   Stars clock times stay as GameSheet printed them. Direction is unconfirmed, so they are not reordered.
+//   penalties is [] because the list is unknown. goalie and shots are null.
 
 export const houseLogData = {
   "season": "2026-27",
@@ -20,12 +24,12 @@ export const houseLogData = {
     { "name": "Carson D.", "number": 16 }
   ],
   "playoff_standings": [
+    { "team": "Mustangs", "gp": 2, "w": 2, "l": 0, "t": 0, "pts": 4, "gf": 13, "ga": 4 },
+    { "team": "Stars", "gp": 2, "w": 2, "l": 0, "t": 0, "pts": 4, "gf": 22, "ga": 10 },
     { "team": "Falcons", "gp": 1, "w": 1, "l": 0, "t": 0, "pts": 2, "gf": 9, "ga": 2 },
-    { "team": "Stars", "gp": 1, "w": 1, "l": 0, "t": 0, "pts": 2, "gf": 12, "ga": 3 },
+    { "team": "Hurricanes", "gp": 2, "w": 0, "l": 2, "t": 0, "pts": 0, "gf": 9, "ga": 16 },
     { "team": "Lightning", "gp": 1, "w": 0, "l": 1, "t": 0, "pts": 0, "gf": 3, "ga": 12 },
-    { "team": "Spitfires", "gp": 1, "w": 0, "l": 1, "t": 0, "pts": 0, "gf": null, "ga": null },
-    { "team": "Hurricanes", "gp": 0, "w": 0, "l": 0, "t": 0, "pts": 0, "gf": 0, "ga": 0 },
-    { "team": "Mustangs", "gp": 0, "w": 0, "l": 0, "t": 0, "pts": 0, "gf": 0, "ga": 0 },
+    { "team": "Spitfires", "gp": 2, "w": 0, "l": 2, "t": 0, "pts": 0, "gf": 4, "ga": 16 },
     { "team": "Top Guns", "gp": 0, "w": 0, "l": 0, "t": 0, "pts": 0, "gf": 0, "ga": 0 }
   ],
   "games": [
@@ -75,10 +79,48 @@ export const houseLogData = {
         { "team": "Stars", "period": 2, "clock": "00:12", "infraction": "Tripping", "minutes": 2, "player": null },
         { "team": "Stars", "period": 3, "clock": "09:54", "infraction": "Tripping", "minutes": 2, "player": null }
       ]
+    },
+    {
+      "id": "U11-P4",
+      "phase": "playoff",
+      "starts_at": "2026-12-14T18:00:00-05:00",
+      "venue": "Grimsby Peach King Center East Pad",
+      "home": "Hurricanes",
+      "away": "Stars",
+      "home_goals": 7,
+      "away_goals": 10,
+      "periods": { "home": [0, 2, 5], "away": [2, 2, 6] },
+      "clock": "GameSheet clock (direction unconfirmed)",
+      "goalie": null,
+      "shots": null,
+      "sources": {
+        "league": "https://westniagaraminorhockey.ca/Teams/2892/Games/57382/",
+        "gamesheet": "https://gamesheetstats.com/seasons/15715/games/3233661"
+      },
+      "goals": [
+        { "team": "Stars", "period": 1, "clock": "02:51", "scorer": "Will B.", "assists": null, "marks": [] },
+        { "team": "Stars", "period": 1, "clock": "09:12", "scorer": "Bennett J.", "assists": null, "marks": [] },
+        { "team": "Stars", "period": 2, "clock": "00:01", "scorer": "Bennett S.", "assists": null, "marks": [] },
+        { "team": "Stars", "period": 2, "clock": "01:40", "scorer": "Marek T.", "assists": null, "marks": [] },
+        { "team": "Hurricanes", "period": 2, "clock": null, "scorer": null, "assists": null, "marks": [] },
+        { "team": "Hurricanes", "period": 2, "clock": null, "scorer": null, "assists": null, "marks": [] },
+        { "team": "Stars", "period": 3, "clock": "09:16", "scorer": "Knox M.", "assists": null, "marks": [] },
+        { "team": "Stars", "period": 3, "clock": "07:58", "scorer": "Marek T.", "assists": null, "marks": [] },
+        { "team": "Stars", "period": 3, "clock": "12:36", "scorer": "Knox M.", "assists": null, "marks": [] },
+        { "team": "Stars", "period": 3, "clock": "04:14", "scorer": "Will B.", "assists": null, "marks": [] },
+        { "team": "Stars", "period": 3, "clock": "11:01", "scorer": "Jack E.", "assists": null, "marks": [] },
+        { "team": "Stars", "period": 3, "clock": "01:13", "scorer": "Carson D.", "assists": null, "marks": [] },
+        { "team": "Hurricanes", "period": 3, "clock": null, "scorer": null, "assists": null, "marks": [] },
+        { "team": "Hurricanes", "period": 3, "clock": null, "scorer": null, "assists": null, "marks": [] },
+        { "team": "Hurricanes", "period": 3, "clock": null, "scorer": null, "assists": null, "marks": [] },
+        { "team": "Hurricanes", "period": 3, "clock": null, "scorer": null, "assists": null, "marks": [] },
+        { "team": "Hurricanes", "period": 3, "clock": null, "scorer": null, "assists": null, "marks": [] }
+      ],
+      "unmatched_scorers": [],
+      "penalties": []
     }
   ],
   "upcoming": [
-    { "date": "2026-12-14", "time": "18:00", "ha": "@", "opponent": "Hurricanes" },
     { "date": "2026-12-21", "time": "18:00", "ha": "vs", "opponent": "Spitfires" },
     { "date": "2027-01-07", "time": "18:00", "ha": "vs", "opponent": "Falcons" },
     { "date": "2027-01-08", "time": "18:00", "ha": "@", "opponent": "Mustangs" },
@@ -91,4 +133,3 @@ export const houseLogData = {
     { "date": "2027-02-15", "time": "18:00", "ha": "vs", "opponent": "Top Guns" }
   ]
 }
-

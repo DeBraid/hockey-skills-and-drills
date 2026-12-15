@@ -368,22 +368,25 @@ async function main(): Promise<void> {
   const playoffTeams = [...houseDomAgain.window.document.querySelectorAll("#playoff-standings tbody tr")].map(
     (row) => row.getAttribute("data-team")
   )
-  assert.deepEqual(playoffTeams, ["Falcons", "Stars", "Lightning", "Spitfires", "Hurricanes", "Mustangs", "Top Guns"])
+  assert.deepEqual(playoffTeams, ["Mustangs", "Stars", "Falcons", "Hurricanes", "Lightning", "Spitfires", "Top Guns"])
   const tally = playoffSkaterTotals()
+  assert.equal(tally.find((row) => row.name === "Marek T.")?.number, null)
   assert.deepEqual(
     tally.map((row) => [row.name, row.gp, row.g, row.a, row.pts]),
     [
-      ["Will B.", 1, 3, null, null],
+      ["Will B.", 2, 5, null, null],
+      ["Knox M.", 2, 4, null, null],
+      ["Marek T.", 2, 3, null, null],
       ["Annika H.", 1, 2, null, null],
-      ["Knox M.", 1, 2, null, null],
+      ["Carson D.", 2, 2, null, null],
+      ["Jack E.", 2, 2, null, null],
+      ["Bennett J.", 1, 1, null, null],
+      ["Bennett S.", 1, 1, null, null],
       ["Xavier G.", 1, 1, null, null],
-      ["Marek T.", 1, 1, null, null],
-      ["Carson D.", 1, 1, null, null],
-      ["Jack E.", 1, 1, null, null],
       ["Jack P.", 1, 1, null, null],
     ]
   )
-  assert.equal(tally.reduce((sum, row) => sum + row.g, 0), 12)
+  assert.equal(tally.reduce((sum, row) => sum + row.g, 0), 22)
   const shown = [...houseDomAgain.window.document.querySelectorAll("#playoff-skaters tbody tr")].map((row) => ({
     name: row.getAttribute("data-name"),
     g: row.querySelector(".log-g")?.textContent,
@@ -394,7 +397,7 @@ async function main(): Promise<void> {
     shown.map((row) => row.name),
     tally.map((row) => row.name)
   )
-  assert.deepEqual(shown.map((row) => row.g), ["3", "2", "2", "1", "1", "1", "1", "1"])
+  assert.deepEqual(shown.map((row) => row.g), ["5", "4", "3", "2", "2", "2", "1", "1", "1", "1"])
   for (const row of shown) {
     assert.equal(row.a, "—")
     assert.equal(row.pts, "—")
@@ -409,19 +412,20 @@ async function main(): Promise<void> {
   }
   const filledTotals = playoffSkaterTotals(filled)
   assert.equal(filledTotals.find((row) => row.name === "Will B.")?.a, 0)
-  assert.equal(filledTotals.find((row) => row.name === "Will B.")?.pts, 3)
+  assert.equal(filledTotals.find((row) => row.name === "Will B.")?.pts, 5)
   assert.equal(filledTotals.find((row) => row.name === "Knox M.")?.a, 1)
-  assert.equal(filledTotals.find((row) => row.name === "Knox M.")?.pts, 3)
+  assert.equal(filledTotals.find((row) => row.name === "Knox M.")?.pts, 5)
   const starsPlayoff = houseDomAgain.window.document.querySelector('#playoff-standings tr[data-team="Stars"]')?.textContent || ""
-  assert.match(starsPlayoff, /1–0–0/)
-  assert.match(starsPlayoff, /12/)
+  assert.match(starsPlayoff, /2–0–0/)
+  assert.match(starsPlayoff, /22/)
   const spitfires = houseDomAgain.window.document.querySelector('#playoff-standings tr[data-team="Spitfires"]')?.textContent || ""
-  assert.match(spitfires, /—/)
+  assert.match(spitfires, /0–2–0/)
+  assert.match(spitfires, /4/)
+  assert.match(spitfires, /16/)
   const upcoming = [...houseDomAgain.window.document.querySelectorAll("#playoff-upcoming li")].map(
     (row) => `${row.getAttribute("data-date")}|${row.getAttribute("data-ha")}|${row.getAttribute("data-opponent")}`
   )
   assert.deepEqual(upcoming, [
-    "2026-12-14|@|Hurricanes",
     "2026-12-21|vs|Spitfires",
     "2027-01-07|vs|Falcons",
     "2027-01-08|@|Mustangs",
@@ -434,7 +438,45 @@ async function main(): Promise<void> {
     "2027-02-15|vs|Top Guns",
   ])
   assert.match(html, /Mon Dec 7, 6:00 PM ET/)
-  assert.match(html, /Mon Dec 14, 6:00 PM ET @ Hurricanes/)
+  assert.match(html, /Mon Dec 14, 6:00 PM ET · U11-P4/)
+  assert.doesNotMatch(html, /2026-12-14/)
+  assert.doesNotMatch(html, /Trach/)
+  assert.doesNotMatch(html, /Marek T\. #9/)
+  assert.doesNotMatch(html, /Marek T\. #5/)
+  const p4 = houseDomAgain.window.document.querySelector('.log-game[data-game="U11-P4"]') as HTMLElement
+  assert.ok(p4)
+  assert.match(p4.textContent || "", /Stars 10 @ Hurricanes 7/)
+  assert.match(p4.textContent || "", /Periods: Hurricanes 0–2–5, Stars 2–2–6/)
+  assert.match(p4.textContent || "", /direction unconfirmed/)
+  assert.match(p4.textContent || "", /Penalties not recorded/)
+  assert.match(p4.textContent || "", /Goalie unknown/)
+  assert.doesNotMatch(p4.textContent || "", /AJ D\.|Jack M\.|Nicholas D\./)
+  const p4Goals = [...p4.querySelectorAll(".log-goal")].map((row) => ({
+    team: row.getAttribute("data-team"),
+    period: row.getAttribute("data-period"),
+    clock: row.getAttribute("data-clock"),
+    scorer: row.getAttribute("data-scorer"),
+  }))
+  assert.deepEqual(p4Goals, [
+    { team: "Stars", period: "1", clock: "02:51", scorer: "Will B." },
+    { team: "Stars", period: "1", clock: "09:12", scorer: "Bennett J." },
+    { team: "Stars", period: "2", clock: "00:01", scorer: "Bennett S." },
+    { team: "Stars", period: "2", clock: "01:40", scorer: "Marek T." },
+    { team: "Hurricanes", period: "2", clock: "", scorer: "" },
+    { team: "Hurricanes", period: "2", clock: "", scorer: "" },
+    { team: "Stars", period: "3", clock: "09:16", scorer: "Knox M." },
+    { team: "Stars", period: "3", clock: "07:58", scorer: "Marek T." },
+    { team: "Stars", period: "3", clock: "12:36", scorer: "Knox M." },
+    { team: "Stars", period: "3", clock: "04:14", scorer: "Will B." },
+    { team: "Stars", period: "3", clock: "11:01", scorer: "Jack E." },
+    { team: "Stars", period: "3", clock: "01:13", scorer: "Carson D." },
+    { team: "Hurricanes", period: "3", clock: "", scorer: "" },
+    { team: "Hurricanes", period: "3", clock: "", scorer: "" },
+    { team: "Hurricanes", period: "3", clock: "", scorer: "" },
+    { team: "Hurricanes", period: "3", clock: "", scorer: "" },
+    { team: "Hurricanes", period: "3", clock: "", scorer: "" },
+  ])
+  assert.ok(audit.gaps.some((gap) => gap.includes("Hurricanes") && gap.includes("no box score")))
   houseDomAgain.window.close()
 
   const jerseySql = fs.readFileSync(new URL("../db/migrations/014_stars_jersey_numbers.sql", import.meta.url), "utf8")
