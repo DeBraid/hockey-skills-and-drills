@@ -5,7 +5,9 @@
 // Public names are first name plus one last initial ("Will B.").
 // assists: null means unknown. An array means the helpers are known (empty = unassisted).
 // shots: null means not recorded.
-// goalie / penalty player / goal scorer: null means unknown.
+// goalie / penalty player / goal scorer / goal clock: null means unknown.
+// An empty penalty list means the penalties were not recorded, not that the game had none.
+// Goal times are stored as printed. They rank who scored first only when the game clock says time remaining.
 
 import { houseLogData } from "./u11-house-2026-27.js"
 
@@ -17,7 +19,7 @@ const TIME_ZONE = "America/Toronto"
 export interface HouseGoal {
   team: string
   period: number
-  clock: string
+  clock: string | null
   scorer: string | null
   assists: string[] | null
   marks: string[]
@@ -156,11 +158,25 @@ export function houseLogAudit(data: HouseLog = log): HouseAudit {
     if (row.gp !== row.w + row.l + row.t) errors.push(`${row.team} playoff GP does not match W-L-T`)
     const fromGames = played.get(row.team)
     if (fromGames) {
-      if (row.gp !== fromGames.gp || row.w !== fromGames.w || row.l !== fromGames.l || row.t !== fromGames.t) {
-        errors.push(`${row.team} playoff record does not match the games in this log`)
-      }
-      if (row.gf !== fromGames.gf || row.ga !== fromGames.ga) {
+      if (row.gf === null || row.ga === null) {
         errors.push(`${row.team} playoff goals do not match the games in this log`)
+      } else {
+        const extraGp = row.gp - fromGames.gp
+        const extraW = row.w - fromGames.w
+        const extraL = row.l - fromGames.l
+        const extraT = row.t - fromGames.t
+        const extraGf = row.gf - fromGames.gf
+        const extraGa = row.ga - fromGames.ga
+        const recordCovered =
+          extraGp >= 0 && extraW >= 0 && extraL >= 0 && extraT >= 0 && extraGp === extraW + extraL + extraT
+        const goalsCovered = extraGf >= 0 && extraGa >= 0 && (extraGp > 0 || (extraGf === 0 && extraGa === 0))
+        if (!recordCovered || !goalsCovered) {
+          errors.push(`${row.team} playoff record does not match the games in this log`)
+        } else if (extraGp > 0) {
+          gaps.push(
+            `${row.team} playoff standings include ${extraGp} ${extraGp === 1 ? "game" : "games"} (${extraW}-${extraL}-${extraT}, ${extraGf} goals for, ${extraGa} against) with no box score in the repo.`
+          )
+        }
       }
     } else if (row.gp > 0 && (row.gf === null || row.ga === null)) {
       gaps.push(`${row.team} are ${row.w}-${row.l}-${row.t} in the playoff standings and the score of that game is not in the repo.`)
@@ -200,7 +216,13 @@ export function houseLogAudit(data: HouseLog = log): HouseAudit {
         `${game.id} assists are unknown on ${unknownAssists} ${unknownAssists === 1 ? "goal" : "goals"}. Fill goals[].assists in later; null means unknown, not zero.`
       )
     }
+    const noClock = game.goals.filter((goal) => goal.clock === null)
+    if (noClock.length) {
+      const where = noClock.map((goal) => `${goal.team} period ${goal.period}`).join(", ")
+      gaps.push(`${game.id} has ${noClock.length} goals with no clock (${where}).`)
+    }
     if (game.goalie === null) gaps.push(`${game.id} goalie is unknown.`)
+    if (game.penalties.length === 0) gaps.push(`${game.id} penalties are not recorded.`)
     if (game.penalties.some((penalty) => penalty.player === null)) {
       const mins = game.penalties.reduce((sum, penalty) => sum + penalty.minutes, 0)
       gaps.push(
@@ -242,7 +264,7 @@ function checkGame(game: HouseGame, focus: string, errors: string[]): void {
   const byTeam = new Map<string, number>()
   for (const goal of game.goals || []) {
     byTeam.set(goal.team, (byTeam.get(goal.team) || 0) + 1)
-    if (!CLOCK.test(goal.clock)) errors.push(`${game.id} clock ${goal.clock}`)
+    if (goal.clock !== null && !CLOCK.test(goal.clock)) errors.push(`${game.id} clock ${goal.clock}`)
     if (![1, 2, 3].includes(goal.period)) errors.push(`${game.id} period ${goal.period}`)
     if (goal.scorer !== null && !PUBLIC_NAME.test(goal.scorer)) errors.push(`${game.id} scorer ${goal.scorer}`)
     if (goal.assists !== null) {
@@ -289,7 +311,8 @@ function esc(value: unknown): string {
     .replace(/'/g, "&#39;")
 }
 
-function clockLabel(clock: string): string {
+function clockLabel(clock: string | null): string {
+  if (!clock) return "time not recorded"
   const match = clock.match(/^0*(\d+):(\d{2})$/)
   if (!match) return clock
   return `${Number(match[1])}:${match[2]}`
@@ -341,7 +364,8 @@ export interface PlayoffSkaterTotal {
   pts: number | null
 }
 
-function clockSeconds(clock: string): number {
+function clockSeconds(clock: string | null): number {
+  if (!clock) return -1
   const match = clock.match(/^(\d+):(\d{2})$/)
   if (!match) return 0
   return Number(match[1]) * 60 + Number(match[2])
@@ -367,15 +391,19 @@ export function playoffSkaterTotals(data: HouseLog = log): PlayoffSkaterTotal[] 
     return row
   }
   for (const game of games) {
+    // Higher clock is earlier only on a time-remaining sheet. An unconfirmed clock stays as printed and does not rank scorers.
+    const countdown = game.clock.toLowerCase().includes("time remaining")
     for (const goal of game.goals) {
       if (goal.team === focus && goal.scorer) {
         const row = touch(goal.scorer)
         row.g += 1
         row.games.add(game.id)
-        const clock = clockSeconds(goal.clock)
-        if (goal.period < row.period || (goal.period === row.period && clock > row.clock)) {
+        if (goal.period < row.period) {
           row.period = goal.period
-          row.clock = clock
+          row.clock = countdown ? clockSeconds(goal.clock) : -1
+        } else if (goal.period === row.period && countdown) {
+          const clock = clockSeconds(goal.clock)
+          if (clock > row.clock) row.clock = clock
         }
       }
       if (assistsKnown) {
@@ -459,6 +487,10 @@ export function renderHouseGameLog(data: HouseLog = log): string {
         .join("\n")
       const minutes = game.penalties.reduce((total, penalty) => total + penalty.minutes, 0)
       const takers = game.penalties.every((penalty) => penalty.player === null) ? ", players unknown" : ""
+      const penaltyLine =
+        game.penalties.length === 0
+          ? "Penalties not recorded."
+          : `${minutes} penalty minutes on this game${takers}.`
       const goalie = game.goalie ? esc(playerLabel(data, game.goalie)) : "Goalie unknown"
       const shots = game.shots === null ? "Shots not recorded" : `${game.shots} shots`
       return `<article class="log-game" data-game="${esc(game.id)}">
@@ -468,7 +500,7 @@ export function renderHouseGameLog(data: HouseLog = log): string {
         <ul class="log-list">${goals}</ul>
         ${unmatchedLine}
         <ul class="log-list">${penalties}</ul>
-        <p class="log-kicker">${minutes} penalty minutes on this game${takers}. ${goalie}. ${shots}.</p>
+        <p class="log-kicker">${penaltyLine} ${goalie}. ${shots}.</p>
         <p class="log-kicker">Fill in later on this game: assists on each goal (null means unknown), the scorer on each unconfirmed goal, the player on each penalty, and the goalie. File: lib/u11-house-2026-27.ts.</p>
         <p class="log-kicker"><a href="${esc(game.sources.league)}" rel="noreferrer">League game page</a> · <a href="${esc(game.sources.gamesheet)}" rel="noreferrer">GameSheet</a></p>
       </article>`
