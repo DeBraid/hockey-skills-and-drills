@@ -1108,7 +1108,7 @@
 
   // Menu first, and each feature isolated, so one failure (e.g. storage
   // blocked in an in-app browser) can never hide the phone menu.
-  [rewritePrefixedPostLinks, initMobileMenu, initWelcome, initFeedbackPage, initPlanPage, initPracticePage, initPlansPage, initAccountPage, initAccounts, trackPageView].forEach(function (fn) {
+  [rewritePrefixedPostLinks, initMobileMenu, initPrintPage, initWelcome, initFeedbackPage, initPlanPage, initPracticePage, initPlansPage, initAccountPage, initAccounts, trackPageView].forEach(function (fn) {
     try { fn(); } catch (error) { if (window.console) console.error(error); }
   });
 
@@ -2619,9 +2619,12 @@
     var rootPath = rootUrl.pathname || "/";
     if (rootPath === "/") return;
     var prefix = rootPath.replace(/\/$/, "");
-    document.querySelectorAll("a[href^='/posts']").forEach(function (anchor) {
+    document.querySelectorAll("a[href^='/posts'], a[href^='/skating']").forEach(function (anchor) {
       var href = anchor.getAttribute("href");
-      if (!href || (href !== "/posts" && href.indexOf("/posts/") !== 0)) return;
+      if (!href) return;
+      var isPosts = href === "/posts" || href.indexOf("/posts/") === 0;
+      var isSkating = href === "/skating" || href.indexOf("/skating/") === 0 || href.indexOf("/skating#") === 0;
+      if (!isPosts && !isSkating) return;
       if (href.indexOf(prefix + "/") === 0) return;
       anchor.setAttribute("href", prefix + href);
     });
@@ -2661,6 +2664,9 @@
       return li;
     }
     item("Drills", new URL("./", rootUrl).href);
+    var skatingItem = item("Skating", new URL("skating/", rootUrl).href);
+    var skatingAnchor = skatingItem.querySelector("a");
+    if (skatingAnchor && onSkatingPage()) skatingAnchor.setAttribute("aria-current", "page");
     var postsItem = item("Posts", new URL("posts/", rootUrl).href);
     var postsAnchor = postsItem.querySelector("a");
     if (postsAnchor && onPostsPage()) postsAnchor.setAttribute("aria-current", "page");
@@ -2793,6 +2799,17 @@
   function onPostsPage() {
     var path = window.location.pathname;
     return /\/posts(\/|$)/.test(path);
+  }
+
+  function onSkatingPage() {
+    var path = window.location.pathname;
+    return /\/skating(\/|$)/.test(path);
+  }
+
+  function initPrintPage() {
+    document.querySelectorAll("[data-print-page]").forEach(function (btn) {
+      btn.addEventListener("click", function () { window.print(); });
+    });
   }
 
   function onFeedbackPage() {

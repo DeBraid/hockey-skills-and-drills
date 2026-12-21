@@ -216,7 +216,8 @@ a:hover {
 }
 
 .plan-nav,
-.posts-nav {
+.posts-nav,
+.skating-nav {
   flex: none;
   display: inline-flex;
   align-items: center;
@@ -235,13 +236,15 @@ a:hover {
 }
 
 .plan-nav:hover,
-.posts-nav:hover {
+.posts-nav:hover,
+.skating-nav:hover {
   text-decoration: underline;
   text-underline-offset: 0.15em;
 }
 
 .plan-nav[aria-current="page"],
-.posts-nav[aria-current="page"] {
+.posts-nav[aria-current="page"],
+.skating-nav[aria-current="page"] {
   background: rgba(255, 255, 255, 0.12);
 }
 
@@ -1609,6 +1612,7 @@ main {
 
   .header-actions .plan-nav,
   .header-actions .posts-nav,
+  .header-actions .skating-nav,
   .account-chip {
     flex: 1 1 auto;
     justify-content: center;
@@ -2360,4 +2364,190 @@ main.practice-page {
 
 .post-drill p {
   margin: 0;
+}
+
+.skating-guide-banner {
+  margin: 0 0 0.9rem;
+  color: var(--muted);
+  font-size: 0.98rem;
+}
+
+.skating-guide-banner a {
+  font-weight: 600;
+}
+
+.skating-page h2 {
+  margin: 1.85rem 0 0.55rem;
+  font-size: 1.28rem;
+  line-height: 1.3;
+  scroll-margin-top: 1rem;
+}
+
+.skating-page h3 {
+  margin: 1.15rem 0 0.4rem;
+  font-size: 1.05rem;
+  line-height: 1.3;
+}
+
+.skating-page p,
+.skating-page li {
+  line-height: 1.6;
+}
+
+.skating-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 1rem 0 0.4rem;
+  padding: 0;
+  list-style: none;
+}
+
+.skating-jump a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skating-jump a:hover {
+  border-color: #9db4c9;
+}
+
+.skating-print-row {
+  margin: 0.85rem 0 0;
+}
+
+.coach-grid,
+.stage-grid,
+.off-ice-grid {
+  display: grid;
+  gap: 0.85rem;
+  margin: 1rem 0 0;
+}
+
+.coach-card,
+.stage-card,
+.off-ice-card,
+.check-card,
+.week-card,
+.film-card,
+.deep-card,
+.credit-card {
+  margin: 0;
+  padding: 0.95rem 1.1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.coach-card h3,
+.stage-card h3,
+.off-ice-card h3,
+.check-card h3 {
+  margin: 0 0 0.35rem;
+}
+
+.stage-card h3 + p,
+.stage-card p + h3,
+.stage-card ul + h3 {
+  margin-top: 0.85rem;
+}
+
+.coach-card p,
+.stage-card p,
+.off-ice-card p,
+.check-card p,
+.week-card p,
+.film-card p,
+.deep-card p,
+.credit-card p {
+  margin: 0.4rem 0 0;
+}
+
+.coach-credit {
+  margin: 0;
+  color: var(--red);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.check-list,
+.stage-card ul,
+.off-ice-card ul,
+.week-card ul,
+.film-card ul,
+.credit-card ul {
+  margin: 0.45rem 0 0;
+  padding-left: 1.2rem;
+}
+
+.stage-card .ready {
+  margin-top: 0.85rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--line);
+}
+
+.stage-drills {
+  margin: 0.45rem 0 0;
+  padding-left: 1.2rem;
+}
+
+.stage-note {
+  color: var(--muted);
+}
+
+.skating-page .grid {
+  margin-top: 1rem;
+}
+
+@media (min-width: 720px) {
+  .coach-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .off-ice-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  .skating-print-row,
+  .skating-jump,
+  .skating-guide-banner,
+  .skating-page .card-actions,
+  .skating-page .card-media {
+    display: none !important;
+  }
+
+  .skating-page .coach-card,
+  .skating-page .stage-card,
+  .skating-page .off-ice-card,
+  .skating-page .check-card,
+  .skating-page .week-card,
+  .skating-page .film-card,
+  .skating-page .deep-card,
+  .skating-page .credit-card,
+  .skating-page .card {
+    box-shadow: none;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    background: white !important;
+    color: black !important;
+    border-color: #ccc !important;
+  }
+
+  .skating-page a {
+    color: black !important;
+  }
 }
