@@ -2451,6 +2451,39 @@
         "Source: IceHockeySystems, https://www.icehockeysystems.com/hockey-drills/run-ragged-small-area-game."
       ],
       "related": ["keep-away-neutral-bumper", "rondo-passing", "triangle-passing-on-the-move"]
+    },
+    {
+      "slug": "10-and-2-heel-to-heel",
+      "added": "2026-12-21",
+      "title": "10-and-2 Heel-to-Heel",
+      "skillGroup": "Skating",
+      "subtitle": "Open the hips, glide heel-to-heel at 10 and 2, sell a cut, then snap out with two crossovers into open ice.",
+      "blurb": "A U13 deception drill, also useful for advanced U11s. Skaters approach a cone, open the hips so the skates glide heel-to-heel on inside edges, sell a cut with the eyes and shoulders, then snap out with two explosive crossovers or a quick cut into open ice. Run it without pucks first, then with pucks, then with a passive defender or a drive to the net.",
+      "diagramAlt": "Half-ice diagram of 10-and-2 Heel-to-Heel. A line starts at the red line. Arrow 1 skates to the first cone. Arrow 2 is a heel-to-heel glide around the second cone, with a dashed sold cut the other way. Arrow 3 snaps out with crossovers toward the net. A small inset shows the skates pointing at 10 and 2 with the heels together.",
+      "tags": ["half-ice", "skating"],
+      "excalidrawUrl": null,
+      "coachingPoints": [
+        "Open the hips so the skates glide heel-to-heel, toes pointing roughly at 10 o'clock and 2 o'clock, both on inside edges.",
+        "Stay low: knees bent, chest up, head up. Edges stay quiet. Do not hop or chatter the feet.",
+        "Shoulders stay square to the play. Sell the fake with the eyes and a small shoulder lean, not a wild upper-body twist.",
+        "Hold the glide long enough to freeze a defender, then snap the hips closed and take two explosive crossovers or a quick cut into open ice.",
+        "With a puck, keep the stick and puck out in front so you can protect it or threaten a pass or shot.",
+        "Practise both ways. The weaker side gets one extra rep."
+      ],
+      "steps": [
+        "Half ice. One line at the red line. Place one cone just inside the blue line and a second cone toward the slot.",
+        "Without pucks: skate to the first cone, open the hips, and glide heel-to-heel around the second cone. Keep the head up.",
+        "At the second cone, sell a cut one way, then snap out with two crossovers or a quick cut toward the net.",
+        "Skate back along the boards and join the line. Switch the sell side on the next round.",
+        "With pucks: same path. Keep the puck out in front so you can protect it or threaten a pass or shot.",
+        "Progression: add a passive defender at the second cone, or finish the snap-out with a drive to the net."
+      ],
+      "related": [
+        "cone-weave",
+        "tight-turn-then-explode",
+        "puck-protection-circle",
+        "one-foot-glides"
+      ]
     }
   ]
 }

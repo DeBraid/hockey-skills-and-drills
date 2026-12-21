@@ -18,6 +18,11 @@
       "source": "/skating",
       "destination": "/skating/",
       "permanent": true
+    },
+    {
+      "source": "/skating/checklist",
+      "destination": "/skating/checklist/",
+      "permanent": true
     }
   ],
   "rewrites": [
