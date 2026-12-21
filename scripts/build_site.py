@@ -1582,6 +1582,7 @@ SKATING_GUIDE_DRILLS = {
         ("backward-transition-passing", ""),
         ("four-lane-warmup", "one-handed puck carry at speed"),
         ("tight-turn-then-explode", ""),
+        ("10-and-2-heel-to-heel", ""),
         ("crossover-circles-pivots", ""),
         ("circle-swing-double-shot", ""),
         ("corner-pass-blue-line-shot", ""),
@@ -1671,7 +1672,7 @@ def write_skating(data: dict, labels: dict[str, str]) -> None:
       <h1>{esc(title)}</h1>
       <p class="lede">A clear path from first good habits to skating with the puck, written for a parent watching from the stands.</p>
     </header>
-    <p class="skating-print-row"><button class="btn" type="button" data-print-page>Print checklist</button></p>
+    <p class="skating-print-row"><a class="btn" href="checklist/">Print checklist</a></p>
 
     <section aria-labelledby="start-here">
       <h2 id="start-here">Start here: how to become a great skater</h2>
@@ -1793,9 +1794,10 @@ def write_skating(data: dict, labels: dict[str, str]) -> None:
           <li>Protects the puck on a turn or along the boards.</li>
           <li>Can skate backwards, pivot, and still make a pass.</li>
           <li>Joins a rush or a small-area game without the feet falling apart.</li>
+          <li>Can open the hips into a 10-and-2 heel-to-heel glide, sell a cut, and explode into open ice.</li>
         </ul>
         <h3>On-ice focus</h3>
-        <p>Full-ice patterns, obstacle courses, backwards transitions, and one-handed carries at speed. Finish with games that force decisions, so skating shows up under a little pressure.</p>
+        <p>Full-ice patterns, obstacle courses, backwards transitions, one-handed carries at speed, and 10-and-2 / heel-to-heel deception. Finish with games that force decisions, so skating shows up under a little pressure.</p>
         <h3>Drills to try</h3>
         <ul class="stage-drills">
 {u13_drills}
@@ -1907,6 +1909,97 @@ def write_skating(data: dict, labels: dict[str, str]) -> None:
         f"{SITE_ORIGIN}/skating/",
     ).replace("<!--practice-social-->\n", "").replace("\n<!--/practice-social-->", "") + "\n"
     out = ROOT / "skating"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "index.html").write_text(
+        page_shell(title + " · Hockey Skills & Drills", prefix, body, page="skating", extra_head=extra_head),
+        encoding="utf-8",
+    )
+    write_skating_checklist()
+
+
+def checklist_items(items: list[str]) -> str:
+    return "\n".join(f"          <li><span class=\"box\" aria-hidden=\"true\">☐</span> {esc(item)}</li>" for item in items)
+
+
+def write_skating_checklist() -> None:
+    prefix = "../../"
+    title = "U9–U13 Skating Parent Checklist"
+    summary = (
+        "A one-page printable checklist for parents: five quick skating checks, "
+        "plus U9, U11, and U13 from-the-stands notes."
+    )
+    body = f"""  <main id="content" class="wrap skating-checklist-page">
+    <p class="checklist-toolbar">
+      <a class="btn" href="../">Back to the skating guide</a>
+      <button class="btn primary" type="button" data-print-page>Print</button>
+    </p>
+    <article class="checklist-sheet">
+      <header class="checklist-head">
+        <p class="kicker">For parents and families</p>
+        <h1>{esc(title)}</h1>
+        <p>Pick one game or practice. Check what you see from the stands. Ages overlap, so use the stage that matches your player.</p>
+        <p class="checklist-meta"><span>Player ______________________</span> <span>Date ______________</span></p>
+      </header>
+      <section>
+        <h2>Five quick checks</h2>
+        <ul class="checklist-boxes">
+{checklist_items([
+        "Looks tall and balanced, not folded over the ice.",
+        "Snow flies on stops to both sides.",
+        "Skates backwards without wobbling or looking down the whole way.",
+        "First three steps are quick and low, not slow and upright.",
+        "Keeps the head up while carrying the puck.",
+    ])}
+        </ul>
+      </section>
+      <section>
+        <h2>U9 — Balance and edges <span class="checklist-age">Ages 7–8</span></h2>
+        <ul class="checklist-boxes">
+{checklist_items([
+        "Head up more often than looking at the ice.",
+        "Can glide a few steps on one foot without putting the other skate down right away.",
+        "Starts to stop with a scrape, even if only one side works well.",
+        "Tries skating backwards in a straight line.",
+    ])}
+        </ul>
+        <p class="ready"><strong>Ready for the next stage when…</strong> your player can glide on each foot, stop on both sides without falling, and skate backwards with the head up.</p>
+      </section>
+      <section>
+        <h2>U11 — Starts, stops, turns, and pivots <span class="checklist-age">Ages 9–10</span></h2>
+        <ul class="checklist-boxes">
+{checklist_items([
+        "Stops throw snow, and the player can leave again quickly.",
+        "Turns stay tight around a dot or a cone instead of swinging wide.",
+        "Pivots from forwards to backwards happen without a full stop.",
+        "Crossovers show up on a circle, even if they are still uneven.",
+    ])}
+        </ul>
+        <p class="ready"><strong>Ready for the next stage when…</strong> your player can stop both ways, restart quickly, turn tightly, and pivot without losing balance, including with a puck on the stick.</p>
+      </section>
+      <section>
+        <h2>U13 — Speed with the puck, under pressure <span class="checklist-age">Ages 11–12</span></h2>
+        <ul class="checklist-boxes">
+{checklist_items([
+        "Carries the puck at speed without staring at it the whole way.",
+        "Protects the puck on a turn or along the boards.",
+        "Can skate backwards, pivot, and still make a pass.",
+        "Joins a rush or a small-area game without the feet falling apart.",
+        "Can open the hips into a 10-and-2 heel-to-heel glide, sell a cut, and explode into open ice.",
+    ])}
+        </ul>
+        <p class="ready"><strong>Ready for the next stage when…</strong> your player can skate, carry, stop, and change direction in traffic while still looking like the same tall, balanced skater from earlier stages.</p>
+      </section>
+      <p class="checklist-foot">From the U9–U13 Skating Guide at hockey.derekbraid.com/skating/</p>
+    </article>
+  </main>"""
+    extra_head = social_block(
+        title,
+        summary,
+        f"{SITE_ORIGIN}/media/one-foot-glides/one-foot-glides.png",
+        "Hockey drill diagram",
+        f"{SITE_ORIGIN}/skating/checklist/",
+    ).replace("<!--practice-social-->\n", "").replace("\n<!--/practice-social-->", "") + "\n"
+    out = ROOT / "skating" / "checklist"
     out.mkdir(parents=True, exist_ok=True)
     (out / "index.html").write_text(
         page_shell(title + " · Hockey Skills & Drills", prefix, body, page="skating", extra_head=extra_head),
@@ -2105,6 +2198,7 @@ def check_output(drills: list[dict]) -> None:
         ROOT / "terms" / "index.html",
         ROOT / "feedback" / "index.html",
         ROOT / "skating" / "index.html",
+        ROOT / "skating" / "checklist" / "index.html",
     ]
     for post_page in sorted((ROOT / "posts").glob("**/index.html")):
         files.append(post_page)
@@ -2220,6 +2314,8 @@ def check_output(drills: list[dict]) -> None:
         'id="all-drills"',
         'href="../posts/paul-matheson-skating-lessons/#stops-starts-and-turns-what-to-look-for"',
         "Print checklist",
+        'href="checklist/"',
+        "10-and-2",
         "Paul Matheson",
         "Barb Underhill",
         "Laura Stamm",
@@ -2239,6 +2335,18 @@ def check_output(drills: list[dict]) -> None:
     for drill in drills:
         if "skating" in drill["tags"] and f'data-plan-slug="{drill["slug"]}"' not in skating_page:
             raise SystemExit(f"skating page is missing the skating drill card for {drill['slug']}")
+    checklist_page = (ROOT / "skating" / "checklist" / "index.html").read_text(encoding="utf-8")
+    for marker in (
+        "U9–U13 Skating Parent Checklist",
+        "Five quick checks",
+        "Ready for the next stage when",
+        "☐",
+        'href="../"',
+        "data-print-page",
+        "10-and-2",
+    ):
+        if marker not in checklist_page:
+            raise SystemExit(f"skating checklist is missing {marker}")
     if not re.search(
         r'data-filter="all"[^>]*>All</button>\s*'
         r'<button class="filter" type="button" data-filter="tactics"',
@@ -2319,6 +2427,7 @@ def check_output(drills: list[dict]) -> None:
         ROOT / "terms" / "index.html",
         ROOT / "feedback" / "index.html",
         ROOT / "skating" / "index.html",
+        ROOT / "skating" / "checklist" / "index.html",
     ]
     html_pages.extend(sorted((ROOT / "posts").glob("**/index.html")))
     html_pages.extend(ROOT / "drills" / drill["slug"] / "index.html" for drill in drills)
@@ -2517,6 +2626,7 @@ def publish_site(library: list[dict] | None = None) -> None:
         SITE / "terms" / "index.html",
         SITE / "feedback" / "index.html",
         SITE / "skating" / "index.html",
+        SITE / "skating" / "checklist" / "index.html",
         SITE / "js" / "site.js",
         SITE / "js" / "lineups.js",
         SITE / "css" / "lineups.css",

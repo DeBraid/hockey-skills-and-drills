@@ -395,5 +395,10 @@ export const PRACTICE_DRILLS: Record<string, PracticeDrill> = {
     "title": "Run Ragged Small Area Game",
     "png": "/media/run-ragged-small-area-game/run-ragged-small-area-game.png",
     "alt": "Cross-ice diagram of one end, with the end boards at the top and both faceoff circles side by side. Each circle has four orange cones at the corners. The left circle has three blue F and a red D, with a net and black goalie on the left boards. The right circle mirrors it: three red F, a blue D, and a net and goalie on the right boards. A black coach with pucks stands between the circles. Each side shows a pass to the next cone and a skate to the open cone."
+  },
+  "10-and-2-heel-to-heel": {
+    "title": "10-and-2 Heel-to-Heel",
+    "png": "/media/10-and-2-heel-to-heel/10-and-2-heel-to-heel.png",
+    "alt": "Half-ice diagram of 10-and-2 Heel-to-Heel. A line starts at the red line. Arrow 1 skates to the first cone. Arrow 2 is a heel-to-heel glide around the second cone, with a dashed sold cut the other way. Arrow 3 snaps out with crossovers toward the net. A small inset shows the skates pointing at 10 and 2 with the heels together."
   }
 }
