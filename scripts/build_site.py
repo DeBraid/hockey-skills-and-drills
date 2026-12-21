@@ -399,6 +399,7 @@ def page_shell(
 ) -> str:
     drill_attr = f' data-drill="{esc(drill)}"' if drill else ""
     posts_current = ' aria-current="page"' if page == "posts" else ""
+    skating_current = ' aria-current="page"' if page == "skating" else ""
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -425,6 +426,7 @@ def page_shell(
       </a>
       <nav class="header-actions" aria-label="Site">
         <a class="posts-nav" href="{prefix}posts/"{posts_current}>Posts</a>
+        <a class="skating-nav" href="{prefix}skating/"{skating_current}>Skating</a>
         <a class="plan-nav" href="{prefix}plan/">Practice plan <span data-plan-count>(0)</span></a>
         <div class="account-slot" data-account-slot hidden></div>
       </nav>
@@ -527,6 +529,7 @@ def write_index(data: dict, labels: dict[str, str]) -> None:
 {chr(10).join(filters)}
       </div>
     </div>
+    <p class="skating-guide-banner">New to skating development? <a href="skating/">See the U9–U13 Skating Guide →</a></p>
     <p class="empty" id="empty-filter" hidden>No drills use that tag.</p>
     <div class="grid">
 {chr(10).join(cards)}
@@ -1407,6 +1410,11 @@ def load_posts() -> list[dict]:
     return sorted(posts, key=lambda post: post["date"], reverse=True)
 
 
+def heading_id(text: str) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+    return slug
+
+
 def post_date_label(value: str) -> str:
     year, month, day = (int(part) for part in value.split("-"))
     names = ("January", "February", "March", "April", "May", "June", "July",
@@ -1509,7 +1517,9 @@ def render_post_block(block: dict, by_slug: dict, post_slug: str, heading: str) 
     label = f"{post_slug} {heading} {block.get('h', '')!r}"
     if not isinstance(block.get("h"), str) or not block["h"].strip():
         raise SystemExit(f"{post_slug} section is missing a heading")
-    parts = [f'    <{heading}>{esc(block["h"])}</{heading}>']
+    hid = heading_id(block["h"])
+    id_attr = f' id="{esc(hid)}"' if hid else ""
+    parts = [f'    <{heading}{id_attr}>{esc(block["h"])}</{heading}>']
     for para in block.get("p") or []:
         parts.append(f"    <p>{post_html(para, by_slug)}</p>")
     if block.get("bullets"):
@@ -1542,6 +1552,366 @@ def post_has_videos(post: dict) -> bool:
             if sub.get("videos"):
                 return True
     return False
+
+
+SKATING_GUIDE_DRILLS = {
+    "u9": [
+        ("one-foot-glides", ""),
+        ("edge-work-boards", ""),
+        ("cone-weave", ""),
+        ("backward-c-cuts", ""),
+        ("stops-and-starts", ""),
+        ("four-lane-warmup", "easy pace"),
+    ],
+    "u11": [
+        ("explosive-starts-race", ""),
+        ("stops-and-starts", ""),
+        ("tight-turns-dots", ""),
+        ("tight-turn-then-explode", ""),
+        ("figure-8-pivots", ""),
+        ("crossover-circles", ""),
+        ("crossover-circles-pivots", ""),
+        ("lateral-step-overs", ""),
+        ("cone-relay-with-pucks", ""),
+        ("circle-bump-passes", ""),
+        ("gates-game", ""),
+    ],
+    "u13": [
+        ("full-ice-figure-8-shot", ""),
+        ("stickhandling-obstacle-course", ""),
+        ("backward-transition-passing", ""),
+        ("four-lane-warmup", "one-handed puck carry at speed"),
+        ("tight-turn-then-explode", ""),
+        ("crossover-circles-pivots", ""),
+        ("circle-swing-double-shot", ""),
+        ("corner-pass-blue-line-shot", ""),
+        ("puck-protection-circle", ""),
+        ("gates-game", ""),
+    ],
+}
+
+
+def require_drill(by_slug: dict, slug: str, label: str) -> dict:
+    drill = by_slug.get(slug)
+    if not drill:
+        raise SystemExit(f"{label} links unknown drill {slug}")
+    return drill
+
+
+def skating_drill_items(pairs: list, by_slug: dict, prefix: str, label: str) -> str:
+    items = []
+    for slug, note in pairs:
+        drill = require_drill(by_slug, slug, label)
+        extra = f' <span class="stage-note">({esc(note)})</span>' if note else ""
+        items.append(
+            f'          <li><a href="{prefix}drills/{esc(slug)}/">{esc(drill["title"])}</a>{extra}</li>'
+        )
+    return "\n".join(items)
+
+
+def skating_drill_cards(drills: list, labels: dict[str, str], prefix: str) -> str:
+    cards = []
+    for drill in drills:
+        if "skating" not in drill["tags"]:
+            continue
+        slug = drill["slug"]
+        series = ""
+        if drill.get("series"):
+            series = f'\n          <p class="series">{esc(drill["series"])}</p>'
+        cards.append(
+            f"""      <article class="card" data-tags="{' '.join(drill['tags'])}" data-added="{esc(drill['added'])}">
+        <a class="card-link" href="{prefix}drills/{slug}/">
+          <span class="card-media">
+            <img src="{prefix}{media_rel(slug, 'png')}" alt="">
+          </span>
+          <div class="card-body">{series}
+            <h2>{esc(drill['title'])}</h2>
+            <p class="blurb">{esc(drill['blurb'])}</p>
+            {tag_list(drill, labels)}
+          </div>
+        </a>
+        <div class="card-actions">
+          {plan_button(slug, drill['title'])}
+        </div>
+      </article>"""
+        )
+    if not cards:
+        raise SystemExit("skating guide found no skating-tagged drills")
+    return "\n".join(cards)
+
+
+def write_skating(data: dict, labels: dict[str, str]) -> None:
+    by_slug = {drill["slug"]: drill for drill in data["drills"]}
+    prefix = "../"
+    for stage, pairs in SKATING_GUIDE_DRILLS.items():
+        for slug, _note in pairs:
+            require_drill(by_slug, slug, f"skating guide {stage}")
+    posts = {post["slug"]: post for post in load_posts()}
+    matheson = posts.get("paul-matheson-skating-lessons")
+    if not matheson:
+        raise SystemExit("skating guide needs the Paul Matheson skating post")
+    stops_heading = "Stops, starts and turns: what to look for"
+    if not any(section.get("h") == stops_heading for section in matheson["sections"]):
+        raise SystemExit("Matheson post is missing the stops, starts and turns section")
+    stops_href = f"{prefix}posts/paul-matheson-skating-lessons/#{heading_id(stops_heading)}"
+    matheson_href = f"{prefix}posts/paul-matheson-skating-lessons/"
+    title = "U9–U13 Skating Guide"
+    summary = (
+        "A plain-language path for parents: posture and balance first, then edges, "
+        "then starts, stops and turns, then speed with the puck."
+    )
+    u9_drills = skating_drill_items(SKATING_GUIDE_DRILLS["u9"], by_slug, prefix, "skating guide U9")
+    u11_drills = skating_drill_items(SKATING_GUIDE_DRILLS["u11"], by_slug, prefix, "skating guide U11")
+    u13_drills = skating_drill_items(SKATING_GUIDE_DRILLS["u13"], by_slug, prefix, "skating guide U13")
+    cards = skating_drill_cards(data["drills"], labels, prefix)
+    skating_count = sum(1 for drill in data["drills"] if "skating" in drill["tags"])
+    body = f"""  <main id="content" class="wrap skating-page">
+    <header class="drill-head">
+      <p class="kicker">For parents and families</p>
+      <h1>{esc(title)}</h1>
+      <p class="lede">A clear path from first good habits to skating with the puck, written for a parent watching from the stands.</p>
+    </header>
+    <p class="skating-print-row"><button class="btn" type="button" data-print-page>Print checklist</button></p>
+
+    <section aria-labelledby="start-here">
+      <h2 id="start-here">Start here: how to become a great skater</h2>
+      <p>Great skating is built in a simple order. First comes posture and balance: standing tall, staying steady, and keeping the head up. Next come edges, the two sides of the skate blade that let a player glide, lean, and stop. Then come starts, stops, and turns, so a player can change speed and direction without panic. Last comes speed with the puck, under pressure, when the game gets busy and someone is chasing.</p>
+      <p>You do not need hockey jargon to help. Watch a few simple things from the stands, pick one or two drills that match your player's age, and keep the work short and calm. Jump to the stage that fits, or start at the beginning.</p>
+      <ul class="skating-jump">
+        <li><a href="#u9">U9</a></li>
+        <li><a href="#u11">U11</a></li>
+        <li><a href="#u13">U13</a></li>
+        <li><a href="#off-ice">Off-ice</a></li>
+        <li><a href="#all-drills">All skating drills</a></li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="coach-ideas">
+      <h2 id="coach-ideas">Big ideas from NHL skating coaches</h2>
+      <p>These coaches teach at the highest level. The same ideas help a young player: stay tall, find balance, and make the skating look easy.</p>
+      <div class="coach-grid">
+        <article class="coach-card">
+          <p class="coach-credit">Paul Matheson</p>
+          <h3>Posture first</h3>
+          <p>Head up, shoulders back, elbows bent and swinging. If the upper body is folded over, the legs spend their strength just staying upright.</p>
+        </article>
+        <article class="coach-card">
+          <p class="coach-credit">Barb Underhill</p>
+          <h3>Find the “sweet spot” on the blade</h3>
+          <p>Balance over the ball of the foot, not the heels. That middle spot is where a player can push, glide, and change direction.</p>
+        </article>
+        <article class="coach-card">
+          <p class="coach-credit">Laura Stamm</p>
+          <h3>Push with the whole blade</h3>
+          <p>Her “one-third, one-third, one-third” push runs from heel to middle to a toe flick, so the stride uses the whole blade.</p>
+        </article>
+        <article class="coach-card">
+          <p class="coach-credit">Besa Tsintsadze</p>
+          <h3>Balance, Efficiency, Speed, Agility</h3>
+          <p>His four building blocks, trained in that order. Speed and agility come after a player can stand tall and move without wasted motion.</p>
+        </article>
+        <article class="coach-card">
+          <p class="coach-credit">Dawn Braid</p>
+          <h3>Edges and transitions</h3>
+          <p>Clean pivots, deep edge control, and keeping the body stacked through direction changes, so the player stays over the skates when the play turns.</p>
+        </article>
+        <article class="coach-card">
+          <p class="coach-credit">Tracy Tutton</p>
+          <h3>Smooth over frantic</h3>
+          <p>Great skating looks fluid and balanced, not rushed. Quiet feet and a calm upper body beat a lot of busy, choppy steps.</p>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="from-the-stands">
+      <h2 id="from-the-stands">What to look for from the stands</h2>
+      <p>You can learn a lot without stepping on the ice. Pick one game or practice and answer yes or no.</p>
+      <article class="check-card">
+        <h3>Five quick checks</h3>
+        <ul class="check-list">
+          <li>Does your player look tall and balanced, or folded over the ice?</li>
+          <li>Does snow fly on stops to both sides?</li>
+          <li>Can they skate backwards without wobbling or looking down the whole way?</li>
+          <li>Are the first three steps quick and low, or slow and upright?</li>
+          <li>Can they keep the head up while carrying the puck?</li>
+        </ul>
+      </article>
+    </section>
+
+    <section aria-labelledby="path-by-age">
+      <h2 id="path-by-age">Your path by age</h2>
+      <p>Ages overlap, and every player moves at a different pace. Use the stage that matches what you see, then stay there until the “ready” line feels true most nights.</p>
+
+      <article class="stage-card" id="u9">
+        <p class="kicker">Ages 7–8</p>
+        <h3>U9 — Balance and edges</h3>
+        <p>This stage is about feeling steady. A U9 player should spend more time gliding, balancing on one skate, and using the edges than racing for top speed.</p>
+        <h3>From the stands</h3>
+        <ul>
+          <li>Head up more often than looking at the ice.</li>
+          <li>Can glide a few steps on one foot without putting the other skate down right away.</li>
+          <li>Starts to stop with a scrape, even if only one side works well.</li>
+          <li>Tries skating backwards in a straight line.</li>
+        </ul>
+        <h3>On-ice focus</h3>
+        <p>Slow, quiet reps. One-foot balance, easy edges, a simple weave, backwards C-cuts, and short stops and starts. Keep the pace easy on the warm-up so posture stays tall.</p>
+        <h3>Drills to try</h3>
+        <ul class="stage-drills">
+{u9_drills}
+        </ul>
+        <p class="ready"><strong>Ready for the next stage when…</strong> your player can glide on each foot, stop on both sides without falling, and skate backwards with the head up.</p>
+      </article>
+
+      <article class="stage-card" id="u11">
+        <p class="kicker">Ages 9–10</p>
+        <h3>U11 — Starts, stops, turns, and pivots</h3>
+        <p>Now the game asks for change: stop, start, turn, and switch from forwards to backwards. Straight-line speed matters less than getting going again after a stop or a turn.</p>
+        <h3>From the stands</h3>
+        <ul>
+          <li>Stops throw snow, and the player can leave again quickly.</li>
+          <li>Turns stay tight around a dot or a cone instead of swinging wide.</li>
+          <li>Pivots from forwards to backwards happen without a full stop.</li>
+          <li>Crossovers show up on a circle, even if they are still uneven.</li>
+        </ul>
+        <h3>On-ice focus</h3>
+        <p>Short races, hockey stops, tight turns, figure-8 pivots, and crossovers. Add a puck once the feet stay quiet. Keep sessions playful: whistles, partners, and “go when I point.”</p>
+        <p>For a closer look at stops, starts, and turns, read <a href="{stops_href}">Stops, starts and turns: what to look for</a> in the Paul Matheson skating notes.</p>
+        <h3>Drills to try</h3>
+        <ul class="stage-drills">
+{u11_drills}
+        </ul>
+        <p class="ready"><strong>Ready for the next stage when…</strong> your player can stop both ways, restart quickly, turn tightly, and pivot without losing balance, including with a puck on the stick.</p>
+      </article>
+
+      <article class="stage-card" id="u13">
+        <p class="kicker">Ages 11–12</p>
+        <h3>U13 — Speed with the puck, under pressure</h3>
+        <p>The skating now has to hold up when the puck is on the stick and someone is closing in. The player still needs the earlier habits: tall posture, clean edges, and quick first steps.</p>
+        <h3>From the stands</h3>
+        <ul>
+          <li>Carries the puck at speed without staring at it the whole way.</li>
+          <li>Protects the puck on a turn or along the boards.</li>
+          <li>Can skate backwards, pivot, and still make a pass.</li>
+          <li>Joins a rush or a small-area game without the feet falling apart.</li>
+        </ul>
+        <h3>On-ice focus</h3>
+        <p>Full-ice patterns, obstacle courses, backwards transitions, and one-handed carries at speed. Finish with games that force decisions, so skating shows up under a little pressure.</p>
+        <h3>Drills to try</h3>
+        <ul class="stage-drills">
+{u13_drills}
+        </ul>
+        <p class="ready"><strong>Ready for the next stage when…</strong> your player can skate, carry, stop, and change direction in traffic while still looking like the same tall, balanced skater from earlier stages.</p>
+      </article>
+    </section>
+
+    <section aria-labelledby="off-ice">
+      <h2 id="off-ice">Off-ice training at home</h2>
+      <p>Keep this to bodyweight only. Form matters more than reps. Stop if anything hurts. Other sports and free play count too: soccer, swimming, tag, and time outside all help balance and coordination.</p>
+      <div class="off-ice-grid">
+        <article class="off-ice-card">
+          <p class="kicker">U9</p>
+          <h3>10 minutes, 2–3 times a week, game-like</h3>
+          <ul>
+            <li>Bear crawls and crab walks, about 20 seconds.</li>
+            <li>One-foot balance, 15–30 seconds each side.</li>
+            <li>Soft two-foot line jumps.</li>
+            <li>Skipping and one-foot hops.</li>
+            <li>Hallway side shuffles.</li>
+          </ul>
+        </article>
+        <article class="off-ice-card">
+          <p class="kicker">U11</p>
+          <h3>10–15 minutes, 3 times a week</h3>
+          <p>This builds on the home list from Paul Matheson’s skating notes: balance, core, and single-leg strength, kept short.</p>
+          <ul>
+            <li>30-second one-foot balance, eyes closed or tossing a ball.</li>
+            <li>Planks and side planks, 20–30 seconds.</li>
+            <li>Slow single-leg squats to a chair, and stair step-ups.</li>
+            <li>Small two-foot and one-foot hops, holding each landing.</li>
+            <li>Lateral skater jumps, sticking each landing.</li>
+            <li>Knee-to-wall ankle rocks and deep squat holds.</li>
+          </ul>
+        </article>
+        <article class="off-ice-card">
+          <p class="kicker">U13</p>
+          <h3>15–20 minutes, 3 times a week</h3>
+          <p>Keep the U11 base, then add a little more control and a few short sprints.</p>
+          <ul>
+            <li>3-second slow single-leg chair squats.</li>
+            <li>Multi-direction lunges and split squats.</li>
+            <li>Lateral bounds for distance, landing quietly.</li>
+            <li>Quick-feet line or ladder hops.</li>
+            <li>Short 5–10 m sprints with full recovery.</li>
+            <li>Shoulder-tap planks and dead bugs.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="weekly-plan">
+      <h2 id="weekly-plan">A simple weekly plan</h2>
+      <article class="week-card">
+        <ul>
+          <li>1–2 short technique-focused skating sessions, for example 30 minutes in a small group.</li>
+          <li>2–3 short off-ice sessions, 10–20 minutes, matching the age list above.</li>
+          <li>Other sports or free play on the other days.</li>
+          <li>1–2 full rest days, with no extra skating homework.</li>
+        </ul>
+        <p>Quality beats volume. One clear correction is worth more than a long, tired session.</p>
+      </article>
+    </section>
+
+    <section aria-labelledby="film-it">
+      <h2 id="film-it">Film it: a 60-second video check</h2>
+      <article class="film-card">
+        <p>Every few weeks, shoot one short clip from the side. A phone is enough. Paul Matheson treats video as essential feedback, and Dawn Braid is known for reviewing skating on an iPad with players so they can see posture and stride for themselves.</p>
+        <ul>
+          <li>Stand at the side of the ice, or at the side of a hallway for off-ice balance, so you can see the whole body.</li>
+          <li>Ask for a few easy strides, a glide, and a stop. Keep it under a minute.</li>
+          <li>Watch together: is the head up, the chest tall, and the stride finishing, or is the player folded over and rushed?</li>
+          <li>Pick one thing to work on until the next clip. Do not try to fix everything at once.</li>
+        </ul>
+      </article>
+    </section>
+
+    <section aria-labelledby="go-deeper">
+      <h2 id="go-deeper">Go deeper: lessons from Paul Matheson</h2>
+      <article class="deep-card">
+        <p>Paul Matheson has coached skating for more than 25 years, including time with the Toronto Maple Leafs. His message for young players is simple: start at the top, train one leg at a time, and value stops, starts, turns, and backwards skating over straight-line speed. Slow and controlled beats busy.</p>
+        <p>This guide stays short on purpose. The full parent-friendly summary lives on its own page, with videos and matching drills.</p>
+        <p><a class="btn primary" href="{matheson_href}">Read the Paul Matheson skating lessons</a></p>
+      </article>
+    </section>
+
+    <section aria-labelledby="all-drills">
+      <h2 id="all-drills">All skating drills</h2>
+      <p>{skating_count} drills in the library are tagged Skating. Open a card for the diagram and steps, or add it to a practice plan.</p>
+      <div class="grid">
+{cards}
+      </div>
+    </section>
+
+    <section aria-labelledby="credits">
+      <h2 id="credits">Credits and sources</h2>
+      <article class="credit-card">
+        <p>The coaching ideas on this page are credited to Paul Matheson, Barb Underhill, Laura Stamm, Besa Tsintsadze, Dawn Braid, and Tracy Tutton. The age path also follows the long-term player development ideas in Hockey Canada’s development model and USA Hockey’s American Development Model (ADM). The off-ice lists follow NSCA youth training principles: bodyweight first, good form, short sessions, and stopping if anything hurts.</p>
+        <p>This page is a plain-language guide for families. It is not a transcript of any coach’s clinic, and it is not medical advice.</p>
+      </article>
+    </section>
+  </main>"""
+    extra_head = social_block(
+        title,
+        summary,
+        f"{SITE_ORIGIN}/media/one-foot-glides/one-foot-glides.png",
+        "Hockey drill diagram",
+        f"{SITE_ORIGIN}/skating/",
+    ).replace("<!--practice-social-->\n", "").replace("\n<!--/practice-social-->", "") + "\n"
+    out = ROOT / "skating"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "index.html").write_text(
+        page_shell(title + " · Hockey Skills & Drills", prefix, body, page="skating", extra_head=extra_head),
+        encoding="utf-8",
+    )
 
 
 def write_posts(data: dict) -> None:
@@ -1734,6 +2104,7 @@ def check_output(drills: list[dict]) -> None:
         ROOT / "privacy" / "index.html",
         ROOT / "terms" / "index.html",
         ROOT / "feedback" / "index.html",
+        ROOT / "skating" / "index.html",
     ]
     for post_page in sorted((ROOT / "posts").glob("**/index.html")):
         files.append(post_page)
@@ -1838,6 +2209,36 @@ def check_output(drills: list[dict]) -> None:
         raise SystemExit("home page should stay read-only")
     if 'href="plan/"' not in home or "data-plan-count" not in home:
         raise SystemExit("home page is missing the plan link")
+    if 'href="skating/"' not in home or "U9–U13 Skating Guide" not in home:
+        raise SystemExit("home page is missing the skating guide link")
+    skating_page = (ROOT / "skating" / "index.html").read_text(encoding="utf-8")
+    for marker in (
+        'id="u9"',
+        'id="u11"',
+        'id="u13"',
+        'id="off-ice"',
+        'id="all-drills"',
+        'href="../posts/paul-matheson-skating-lessons/#stops-starts-and-turns-what-to-look-for"',
+        "Print checklist",
+        "Paul Matheson",
+        "Barb Underhill",
+        "Laura Stamm",
+        "Besa Tsintsadze",
+        "Dawn Braid",
+        "Tracy Tutton",
+        "Hockey Canada",
+        "USA Hockey",
+        "NSCA",
+    ):
+        if marker not in skating_page:
+            raise SystemExit(f"skating page is missing {marker}")
+    for stage, pairs in SKATING_GUIDE_DRILLS.items():
+        for slug, _note in pairs:
+            if f'href="../drills/{slug}/"' not in skating_page:
+                raise SystemExit(f"skating page is missing the {stage} drill link for {slug}")
+    for drill in drills:
+        if "skating" in drill["tags"] and f'data-plan-slug="{drill["slug"]}"' not in skating_page:
+            raise SystemExit(f"skating page is missing the skating drill card for {drill['slug']}")
     if not re.search(
         r'data-filter="all"[^>]*>All</button>\s*'
         r'<button class="filter" type="button" data-filter="tactics"',
@@ -1917,6 +2318,7 @@ def check_output(drills: list[dict]) -> None:
         ROOT / "privacy" / "index.html",
         ROOT / "terms" / "index.html",
         ROOT / "feedback" / "index.html",
+        ROOT / "skating" / "index.html",
     ]
     html_pages.extend(sorted((ROOT / "posts").glob("**/index.html")))
     html_pages.extend(ROOT / "drills" / drill["slug"] / "index.html" for drill in drills)
@@ -1936,6 +2338,8 @@ def check_output(drills: list[dict]) -> None:
             raise SystemExit(f"{html_path.relative_to(ROOT)} should not link private stats")
         if 'feedback/">Feedback</a>' not in text or 'privacy/">Privacy</a>' not in text or 'terms/">Terms</a>' not in text:
             raise SystemExit(f"{html_path.relative_to(ROOT)} is missing the Feedback, Privacy, and Terms footer links")
+        if 'class="skating-nav"' not in text or ">Skating</a>" not in text:
+            raise SystemExit(f"{html_path.relative_to(ROOT)} is missing the Skating nav link")
         if "Fork or star" in text or "github.com" in text.lower():
             raise SystemExit(f"{html_path.relative_to(ROOT)} should not link GitHub or offer edits")
     assert_post_clips({drill["slug"]: drill for drill in drills})
@@ -1994,7 +2398,7 @@ def assert_post_clips(by_slug: dict[str, dict]) -> None:
             if not drill:
                 continue
             needs_style = True
-            heading = f"<h2>{esc(section['h'])}</h2>"
+            heading = f'<h2 id="{esc(heading_id(section["h"]))}">{esc(section["h"])}</h2>'
             start = page.find(heading)
             next_heading = page.find("<h2>", start + len(heading)) if start >= 0 else -1
             region = page[start:next_heading if next_heading >= 0 else len(page)]
@@ -2062,7 +2466,7 @@ def publish_site(library: list[dict] | None = None) -> None:
         if source.is_file():
             shutil.copy2(source, SITE / name)
     shutil.copy2(ROOT / "index.html", SITE / "index.html")
-    for name in ("plan", "practice", "plans", "account", "privacy", "terms", "feedback", "posts"):
+    for name in ("plan", "practice", "plans", "account", "privacy", "terms", "feedback", "posts", "skating"):
         shutil.copytree(ROOT / name, SITE / name)
     drills = SITE / "drills"
     drills.mkdir()
@@ -2112,6 +2516,7 @@ def publish_site(library: list[dict] | None = None) -> None:
         SITE / "privacy" / "index.html",
         SITE / "terms" / "index.html",
         SITE / "feedback" / "index.html",
+        SITE / "skating" / "index.html",
         SITE / "js" / "site.js",
         SITE / "js" / "lineups.js",
         SITE / "css" / "lineups.css",
@@ -2184,6 +2589,7 @@ def main() -> None:
     write_feedback()
     write_legal()
     write_posts(data)
+    write_skating(data, labels)
     check_output(data["drills"])
     publish_site(data["drills"])
     print(f"Built {len(data['drills'])} drills")
