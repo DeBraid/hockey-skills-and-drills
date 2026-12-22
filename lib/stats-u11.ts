@@ -1,7 +1,7 @@
 import { isAdmin, notFound } from "./admin.js"
 import { readSession, type AccountUser } from "./auth.js"
 import { getPool } from "./db.js"
-import { renderHouseGameLog } from "./u11-house-games.js"
+import { combineHouseSeason } from "./u11-house-games.js"
 
 const STATS_KEY = "u11_house_2026-27"
 const SELECT_STATS_KEY = "u11_select_2026-27"
@@ -31,7 +31,7 @@ export const U11_HOUSE_CONFIG: StatsViewConfig = {
   focusShortLabel: "Stars",
   defaultSource: "GameSheet, WNMH House League 2026-27, U11",
   colophonNote:
-    "Save percentage is omitted because shots on goal are not tracked. The Stars playoff log on this page keeps its own totals, separate from this league snapshot.",
+    "Save percentage is omitted because shots on goal are not tracked. Totals combine the regular season and the playoffs. Other teams' playoff player stats are not available, so those skater and goalie rows stay regular-season. Some Stars playoff assists are still unknown and are left out of assists and points.",
   otherView: { href: "/stats/u11-select", label: "U11 Select" },
 }
 
@@ -262,7 +262,8 @@ export function renderU11StatsPage(
   record: LeagueStatsRecord,
   config: StatsViewConfig = U11_HOUSE_CONFIG
 ): string {
-  const { payload, source, pulledAt } = record
+  const { payload: rawPayload, source, pulledAt } = record
+  const payload = config.key === U11_HOUSE_CONFIG.key ? combineHouseSeason(rawPayload) : rawPayload
   const focusTeam =
     typeof payload.focus_team === "string" && payload.focus_team.trim()
       ? payload.focus_team.trim()
@@ -527,7 +528,10 @@ export function renderU11StatsPage(
     .join("\n")
 
   const pulledLabel = formatTorontoTime(pulledAt)
-  const sourceLabel = source || config.defaultSource
+  const sourceLabel =
+    config.key === U11_HOUSE_CONFIG.key
+      ? houseCombinedSource(source || config.defaultSource)
+      : source || config.defaultSource
 
   const body = `
   <main class="sheet">
@@ -543,7 +547,7 @@ export function renderU11StatsPage(
         <h2 id="h-standings">Standings &amp; Goal Balance</h2>
         ${
           config.key === U11_HOUSE_CONFIG.key
-            ? `<p class="legend">League snapshot. The playoff log below keeps its own totals.</p>`
+            ? `<p class="legend">Regular season and playoffs combined.</p>`
             : ""
         }
         <p class="legend">
@@ -654,8 +658,6 @@ export function renderU11StatsPage(
     </section>
 
     ${macroHtml}
-
-    ${config.key === U11_HOUSE_CONFIG.key ? renderHouseGameLog() : ""}
 
     <footer class="colophon muted">
       <p>Source: ${esc(sourceLabel)} · Pulled ${esc(pulledLabel)}. ${esc(config.colophonNote)}</p>
@@ -1558,6 +1560,21 @@ ${body}
 </body>
 </html>
 `
+}
+
+function houseCombinedSource(source: string): string {
+  let text = source.replace(/\s+/g, " ").trim()
+  text = text.replace(/\s*Playoff games are not included;[^.]*\./gi, "")
+  text = text.replace(
+    /Skater and goalie stats are regular season only and remain as of (Dec 3, 2026)\s*(\([^)]+\))?\s*:?\s*/gi,
+    (_match, date: string, note?: string) =>
+      `Skater and goalie stats from the regular season run through ${date}${note ? ` ${note}` : ""}; `
+  )
+  text = text.replace(
+    /\.\s*(\(Stars &(?:amp;)? Lightning through the Dec 3 U11-R42 score sheet\)):\s*/gi,
+    ". Skater and goalie stats from the regular season run through Dec 3, 2026 $1; "
+  )
+  return text.replace(/\s{2,}/g, " ").replace(/\s+\./g, ".").replace(/\s+;/g, ";").trim()
 }
 
 function formatTorontoTime(value: string | null): string {

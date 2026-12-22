@@ -1,6 +1,8 @@
 // Stars house-league results kept in git.
 // The league-wide skater, goalie, and standings snapshot stays in league_stats
-// (key u11_house_2026-27) and is not modified here. U11 Select is a different key.
+// (key u11_house_2026-27). The House stats page adds these playoff results to
+// that snapshot so the existing tables show one season total. U11 Select is a
+// different key and is not combined here.
 //
 // Public names are first name plus one last initial ("Will B.").
 // Opponent players are jersey numbers ("#4").
@@ -16,7 +18,6 @@ const PUBLIC_NAME = /^[A-Z][a-z]+ [A-Z]\.$/
 const JERSEY = /^#\d{1,2}$/
 const CLOCK = /^\d{2}:\d{2}$/
 const MARKS = new Set(["game-winning", "shorthanded", "power-play"])
-const TIME_ZONE = "America/Toronto"
 
 export interface HouseGoal {
   team: string
@@ -308,57 +309,9 @@ function sum(values: number[] | undefined): number {
   return (values || []).reduce((total, value) => total + value, 0)
 }
 
-function esc(value: unknown): string {
-  return String(value ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;")
-}
-
-function clockLabel(clock: string | null): string {
-  if (!clock) return "time not recorded"
-  const match = clock.match(/^0*(\d+):(\d{2})$/)
-  if (!match) return clock
-  return `${Number(match[1])}:${match[2]}`
-}
-
-function periodLabel(period: number): string {
-  if (period === 1) return "1st"
-  if (period === 2) return "2nd"
-  if (period === 3) return "3rd"
-  return String(period)
-}
-
-function formatWhen(iso: string): string {
-  const date = new Date(iso)
-  const part = (options: Intl.DateTimeFormatOptions) => date.toLocaleString("en-US", { timeZone: TIME_ZONE, ...options })
-  return `${part({ weekday: "short" })} ${part({ month: "short" })} ${part({ day: "numeric" })}, ${part({ hour: "numeric", minute: "2-digit" })} ET`
-}
-
-function formatUpcoming(game: HouseUpcoming): string {
-  const date = new Date(`${game.date}T${game.time}:00-05:00`)
-  const part = (options: Intl.DateTimeFormatOptions) => date.toLocaleString("en-US", { timeZone: TIME_ZONE, ...options })
-  return `${part({ weekday: "short" })} ${part({ month: "short" })} ${part({ day: "numeric" })}, ${part({ hour: "numeric", minute: "2-digit" })} ET`
-}
-
 function jerseyFor(data: HouseLog, name: string): number | null {
   const row = data.jerseys.find((jersey) => jersey.name === name)
   return row ? row.number : null
-}
-
-function playerLabel(data: HouseLog, name: string): string {
-  const number = jerseyFor(data, name)
-  return number === null ? name : `${name} #${number}`
-}
-
-function record(row: HouseStanding): string {
-  return `${row.w}–${row.l}–${row.t}`
-}
-
-function goalsCell(value: number | null): string {
-  return value === null ? "—" : String(value)
 }
 
 export interface PlayoffSkaterTotal {
@@ -375,6 +328,383 @@ function clockSeconds(clock: string | null): number {
   const match = clock.match(/^(\d+):(\d{2})$/)
   if (!match) return 0
   return Number(match[1]) * 60 + Number(match[2])
+}
+
+export interface HouseSeasonSkater {
+  rank: number
+  number: number | null
+  first_name: string
+  team: string
+  GP: number
+  G: number
+  A: number
+  PTS: number
+  PIM: number
+  PPG: number
+  SHG: number
+  GWG: number
+}
+
+export interface HouseSeasonGoalie {
+  number: number | null
+  first_name: string
+  team: string
+  GP: number
+  GA: number
+  GAA: number
+  W: number
+  L: number
+  T: number
+  SO: number
+}
+
+export interface HouseSeasonStanding {
+  team: string
+  GP: number
+  W: number
+  L: number
+  T: number
+  PTS: number
+  GF: number
+  GA: number
+}
+
+export interface HouseSeasonPayload {
+  focus_team?: string
+  skaters: HouseSeasonSkater[]
+  team_skaters?: HouseSeasonSkater[]
+  goalies: HouseSeasonGoalie[]
+  standings: HouseSeasonStanding[]
+  source?: string
+  pulled_at?: string
+}
+
+interface PlayoffSkaterDelta {
+  name: string
+  number: number | null
+  gp: number
+  g: number
+  a: number
+  pim: number
+  ppg: number
+  shg: number
+  gwg: number
+}
+
+interface PlayoffGoalieDelta {
+  name: string
+  gp: number
+  ga: number
+  w: number
+  l: number
+  t: number
+  so: number
+}
+
+function publicFirst(name: string): string {
+  return name.trim().split(/\s+/)[0] || ""
+}
+
+function publicInitial(name: string): string | null {
+  const match = name.trim().match(/^[A-Z][a-z]+ ([A-Z])\.$/)
+  return match ? match[1] ?? null : null
+}
+
+function firstNameCounts(names: string[]): Map<string, number> {
+  const counts = new Map<string, number>()
+  for (const name of names) {
+    const first = publicFirst(name)
+    counts.set(first, (counts.get(first) || 0) + 1)
+  }
+  return counts
+}
+
+function jerseyNumber(value: unknown): number | null {
+  if (value === null || value === undefined || value === "") return null
+  const n = typeof value === "number" ? value : Number(value)
+  return Number.isInteger(n) ? n : null
+}
+
+function findNamedRow<T extends { first_name: string; team: string; number: number | null }>(
+  rows: T[],
+  team: string,
+  name: string,
+  number: number | null,
+  playoffFirstCounts: Map<string, number>
+): T | undefined {
+  const teamRows = rows.filter((row) => row.team === team)
+  const wanted = jerseyNumber(number)
+  if (wanted !== null) {
+    const byNumber = teamRows.filter((row) => jerseyNumber(row.number) === wanted)
+    if (byNumber.length === 1) return byNumber[0]
+  }
+  const exact = teamRows.filter((row) => row.first_name === name)
+  if (exact.length === 1) return exact[0]
+
+  const first = publicFirst(name)
+  const initial = publicInitial(name)
+  const snapshotFirstCounts = firstNameCounts(teamRows.map((row) => row.first_name))
+  const candidates = teamRows.filter((row) => {
+    if (publicFirst(row.first_name) !== first) return false
+    const rowInitial = publicInitial(row.first_name)
+    if (rowInitial && initial) return rowInitial === initial
+    if (rowInitial && !initial) return false
+    return (snapshotFirstCounts.get(first) || 0) === 1 && (playoffFirstCounts.get(first) || 0) === 1
+  })
+  if (candidates.length === 1) return candidates[0]
+  return undefined
+}
+
+function playoffGames(data: HouseLog): HouseGame[] {
+  return (data.games || []).filter((game) => game.phase === "playoff")
+}
+
+// Known playoff goals, assists, penalties, and box-score appearances.
+// assists: null is unknown and is not counted as zero.
+export function playoffSkaterDeltas(data: HouseLog = log): PlayoffSkaterDelta[] {
+  const focus = data.team
+  const rows = new Map<string, PlayoffSkaterDelta & { games: Set<string> }>()
+  const touch = (name: string) => {
+    let row = rows.get(name)
+    if (!row) {
+      row = {
+        name,
+        number: jerseyFor(data, name),
+        gp: 0,
+        g: 0,
+        a: 0,
+        pim: 0,
+        ppg: 0,
+        shg: 0,
+        gwg: 0,
+        games: new Set(),
+      }
+      rows.set(name, row)
+    }
+    return row
+  }
+
+  for (const game of playoffGames(data)) {
+    for (const goal of game.goals) {
+      if (goal.team !== focus) continue
+      if (goal.scorer) {
+        const row = touch(goal.scorer)
+        row.g += 1
+        row.games.add(game.id)
+        if (goal.marks.includes("power-play")) row.ppg += 1
+        if (goal.marks.includes("shorthanded")) row.shg += 1
+        if (goal.marks.includes("game-winning")) row.gwg += 1
+      }
+      if (Array.isArray(goal.assists)) {
+        for (const name of goal.assists) {
+          const row = touch(name)
+          row.a += 1
+          row.games.add(game.id)
+        }
+      }
+    }
+    for (const scorer of game.unmatched_scorers) {
+      if (scorer.team !== focus) continue
+      const row = touch(scorer.name)
+      row.g += scorer.goals
+      row.games.add(game.id)
+    }
+    for (const penalty of game.penalties) {
+      if (penalty.team !== focus || !penalty.player) continue
+      const row = touch(penalty.player)
+      row.pim += penalty.minutes
+      row.games.add(game.id)
+    }
+  }
+
+  return [...rows.values()].map(({ games, ...row }) => ({ ...row, gp: games.size }))
+}
+
+export function playoffGoalieDeltas(data: HouseLog = log): PlayoffGoalieDelta[] {
+  const focus = data.team
+  const rows = new Map<string, PlayoffGoalieDelta>()
+  for (const game of playoffGames(data)) {
+    if (!game.goalie) continue
+    const row = rows.get(game.goalie) || { name: game.goalie, gp: 0, ga: 0, w: 0, l: 0, t: 0, so: 0 }
+    const gf = game.home === focus ? game.home_goals : game.away_goals
+    const ga = game.home === focus ? game.away_goals : game.home_goals
+    row.gp += 1
+    row.ga += ga
+    if (gf > ga) row.w += 1
+    else if (gf < ga) row.l += 1
+    else row.t += 1
+    if (ga === 0) row.so += 1
+    rows.set(game.goalie, row)
+  }
+  return [...rows.values()]
+}
+
+function applySkaterDelta(row: HouseSeasonSkater, delta: PlayoffSkaterDelta): void {
+  row.GP += delta.gp
+  row.G += delta.g
+  row.A += delta.a
+  row.PTS = row.G + row.A
+  row.PIM += delta.pim
+  row.PPG += delta.ppg
+  row.SHG += delta.shg
+  row.GWG += delta.gwg
+  if (row.number === null && delta.number !== null) row.number = delta.number
+}
+
+function newSkaterFromDelta(delta: PlayoffSkaterDelta, team: string): HouseSeasonSkater {
+  return {
+    rank: 0,
+    number: delta.number,
+    first_name: delta.name,
+    team,
+    GP: delta.gp,
+    G: delta.g,
+    A: delta.a,
+    PTS: delta.g + delta.a,
+    PIM: delta.pim,
+    PPG: delta.ppg,
+    SHG: delta.shg,
+    GWG: delta.gwg,
+  }
+}
+
+function rankSkaters(rows: HouseSeasonSkater[]): HouseSeasonSkater[] {
+  const ranked = [...rows].sort(
+    (left, right) =>
+      right.PTS - left.PTS || right.G - left.G || right.A - left.A || left.first_name.localeCompare(right.first_name)
+  )
+  return ranked.map((row, index) => ({ ...row, rank: index + 1 }))
+}
+
+function mergeStandings(standings: HouseSeasonStanding[], data: HouseLog): HouseSeasonStanding[] {
+  const rows = standings.map((row) => ({ ...row }))
+  for (const playoff of data.playoff_standings || []) {
+    const current = rows.find((row) => row.team === playoff.team)
+    const gf = playoff.gf ?? 0
+    const ga = playoff.ga ?? 0
+    if (current) {
+      current.GP += playoff.gp
+      current.W += playoff.w
+      current.L += playoff.l
+      current.T += playoff.t
+      current.PTS += playoff.pts
+      current.GF += gf
+      current.GA += ga
+    } else {
+      rows.push({
+        team: playoff.team,
+        GP: playoff.gp,
+        W: playoff.w,
+        L: playoff.l,
+        T: playoff.t,
+        PTS: playoff.pts,
+        GF: gf,
+        GA: ga,
+      })
+    }
+  }
+  return rows.sort(
+    (left, right) =>
+      right.PTS - left.PTS ||
+      right.W - left.W ||
+      right.GF - right.GA - (left.GF - left.GA) ||
+      right.GF - left.GF ||
+      left.team.localeCompare(right.team)
+  )
+}
+
+function cloneSkater(row: HouseSeasonSkater): HouseSeasonSkater {
+  return {
+    ...row,
+    number: jerseyNumber(row.number),
+    first_name: String(row.first_name ?? ""),
+    team: String(row.team ?? ""),
+    GP: Number(row.GP) || 0,
+    G: Number(row.G) || 0,
+    A: Number(row.A) || 0,
+    PTS: Number(row.PTS) || 0,
+    PIM: Number(row.PIM) || 0,
+    PPG: Number(row.PPG) || 0,
+    SHG: Number(row.SHG) || 0,
+    GWG: Number(row.GWG) || 0,
+  }
+}
+
+function mergeSkaters(
+  skaters: HouseSeasonSkater[],
+  teamSkaters: HouseSeasonSkater[] | undefined,
+  data: HouseLog
+): { skaters: HouseSeasonSkater[]; team_skaters?: HouseSeasonSkater[] } {
+  const focus = data.team
+  const league = skaters.map(cloneSkater)
+  const roster = Array.isArray(teamSkaters) ? teamSkaters.map(cloneSkater) : undefined
+  const deltas = playoffSkaterDeltas(data)
+  const playoffFirstCounts = firstNameCounts(deltas.map((delta) => delta.name))
+
+  for (const delta of deltas) {
+    const leagueRow = findNamedRow(league, focus, delta.name, delta.number, playoffFirstCounts)
+    if (leagueRow) applySkaterDelta(leagueRow, delta)
+    const rosterRow = roster ? findNamedRow(roster, focus, delta.name, delta.number, playoffFirstCounts) : undefined
+    if (rosterRow) applySkaterDelta(rosterRow, delta)
+    if (!leagueRow && rosterRow) league.push({ ...rosterRow })
+    if (!leagueRow && !rosterRow) league.push(newSkaterFromDelta(delta, focus))
+    if (roster && !rosterRow) roster.push(newSkaterFromDelta(delta, focus))
+  }
+
+  if (roster) {
+    for (const row of roster) {
+      if (!findNamedRow(league, focus, row.first_name, row.number, playoffFirstCounts)) league.push({ ...row })
+    }
+  }
+
+  // Rank the full merged pool first so a Stars player who gains playoff points
+  // can move into the top 40. Slice only after that ranking.
+  return {
+    skaters: rankSkaters(league).slice(0, 40),
+    team_skaters: roster ? rankSkaters(roster) : undefined,
+  }
+}
+
+function mergeGoalies(goalies: HouseSeasonGoalie[], data: HouseLog): HouseSeasonGoalie[] {
+  const focus = data.team
+  const rows = goalies.map((row) => ({ ...row }))
+  for (const delta of playoffGoalieDeltas(data)) {
+    const current = findNamedRow(rows, focus, delta.name, null, firstNameCounts([delta.name]))
+    if (current) {
+      current.GP += delta.gp
+      current.GA += delta.ga
+      current.W += delta.w
+      current.L += delta.l
+      current.T += delta.t
+      current.SO += delta.so
+      current.GAA = current.GP > 0 ? current.GA / current.GP : 0
+    } else {
+      rows.push({
+        number: null,
+        first_name: delta.name,
+        team: focus,
+        GP: delta.gp,
+        GA: delta.ga,
+        GAA: delta.gp > 0 ? delta.ga / delta.gp : 0,
+        W: delta.w,
+        L: delta.l,
+        T: delta.t,
+        SO: delta.so,
+      })
+    }
+  }
+  return rows.sort((left, right) => left.GAA - right.GAA || left.GA - right.GA)
+}
+
+export function combineHouseSeason<T extends HouseSeasonPayload>(payload: T, data: HouseLog = log): T {
+  const mergedSkaters = mergeSkaters(payload.skaters || [], payload.team_skaters, data)
+  return {
+    ...payload,
+    standings: mergeStandings(payload.standings || [], data),
+    skaters: mergedSkaters.skaters,
+    team_skaters: mergedSkaters.team_skaters ?? payload.team_skaters,
+    goalies: mergeGoalies(payload.goalies || [], data),
+  }
 }
 
 // Playoff goals and assists for the focus team, from the log only.
@@ -447,138 +777,4 @@ export function playoffSkaterTotals(data: HouseLog = log): PlayoffSkaterTotal[] 
       if (a.clock !== b.clock) return b.clock - a.clock
       return a.order - b.order
     })
-}
-
-export function renderHouseGameLog(data: HouseLog = log): string {
-  const audit = houseLogAudit(data)
-  if (audit.errors.length) {
-    return `<section class="block" id="house-log" aria-labelledby="h-results">
-      <div class="block-head">
-        <h2 id="h-results">Stars playoff log</h2>
-        <p class="legend">Playoff log withheld until the game file is consistent.</p>
-      </div>
-      <ul class="log-list">
-        ${audit.errors.map((error) => `<li>${esc(error)}</li>`).join("\n")}
-      </ul>
-    </section>`
-  }
-
-  const games = data.games
-    .map((game) => {
-      const goals = game.goals
-        .map((goal) => {
-          const who =
-            goal.scorer !== null
-              ? esc(playerLabel(data, goal.scorer))
-              : goal.team === data.team
-                ? "scorer not confirmed"
-                : "scorer not recorded"
-          const marks = goal.marks.length ? ` · ${goal.marks.map((mark) => esc(mark)).join(" · ")}` : ""
-          const assists = goal.assists === null ? "assists unknown" : goal.assists.length ? esc(goal.assists.join(", ")) : "unassisted"
-          return `<li class="log-goal" data-team="${esc(goal.team)}" data-period="${goal.period}" data-clock="${esc(goal.clock)}" data-scorer="${esc(goal.scorer ?? "")}">${periodLabel(goal.period)} ${esc(clockLabel(goal.clock))} · ${esc(goal.team)} · ${who}${marks} · ${assists}</li>`
-        })
-        .join("\n")
-      const unmatchedRows = game.unmatched_scorers
-      const unmatched = unmatchedRows.map((row) => esc(playerLabel(data, row.name))).join(", ")
-      const unmatchedLine = unmatchedRows.length
-        ? `<p class="log-kicker" id="unmatched-scorers">${
-            unmatchedRows.every((row) => row.goals === 1) ? "One goal each, clock not matched" : "Clock not matched"
-          }: ${unmatched}.</p>`
-        : ""
-      const penalties = game.penalties
-        .map(
-          (penalty) =>
-            `<li class="log-pen" data-player="${esc(penalty.player ?? "")}">${periodLabel(penalty.period)} ${esc(clockLabel(penalty.clock))} · ${esc(penalty.team)} · ${esc(penalty.infraction)} · ${penalty.minutes} min · ${penalty.player ? esc(playerLabel(data, penalty.player)) : "player unknown"}</li>`
-        )
-        .join("\n")
-      const minutes = game.penalties.reduce((total, penalty) => total + penalty.minutes, 0)
-      const takers = game.penalties.every((penalty) => penalty.player === null) ? ", players unknown" : ""
-      const penaltyLine =
-        game.penalties.length === 0
-          ? "Penalties not recorded."
-          : `${minutes} penalty minutes on this game${takers}.`
-      const goalie = game.goalie ? esc(playerLabel(data, game.goalie)) : "Goalie unknown"
-      const shots = game.shots === null ? "Shots not recorded" : `${game.shots} shots`
-      return `<article class="log-game" data-game="${esc(game.id)}">
-        <h3 class="log-h">${esc(formatWhen(game.starts_at))} · ${esc(game.id)}</h3>
-        <p class="log-kicker">Playoff · ${esc(game.away)} ${game.away_goals} @ ${esc(game.home)} ${game.home_goals} · ${esc(game.venue)}</p>
-        <p class="log-kicker">Periods: ${esc(game.home)} ${game.periods.home.join("–")}, ${esc(game.away)} ${game.periods.away.join("–")}. ${esc(game.clock)}.</p>
-        <ul class="log-list">${goals}</ul>
-        ${unmatchedLine}
-        <ul class="log-list">${penalties}</ul>
-        <p class="log-kicker">${penaltyLine} ${goalie}. ${shots}.</p>
-        <p class="log-kicker">Fill in later on this game: assists on each goal (null means unknown), the scorer on each unconfirmed goal, the player on each penalty, and the goalie. File: lib/u11-house-2026-27.ts.</p>
-        <p class="log-kicker"><a href="${esc(game.sources.league)}" rel="noreferrer">League game page</a> · <a href="${esc(game.sources.gamesheet)}" rel="noreferrer">GameSheet</a></p>
-      </article>`
-    })
-    .join("\n")
-
-  const skaterRows = playoffSkaterTotals(data)
-    .map((skater) => {
-      const assists = skater.a === null ? "—" : String(skater.a)
-      const points = skater.pts === null ? "—" : String(skater.pts)
-      return `<tr data-name="${esc(skater.name)}">
-        <td>${esc(playerLabel(data, skater.name))}</td>
-        <td>${skater.gp}</td>
-        <td class="log-g">${skater.g}</td>
-        <td class="log-a">${assists}</td>
-        <td class="log-pts">${points}</td>
-      </tr>`
-    })
-    .join("\n")
-
-  const standings = data.playoff_standings
-    .map(
-      (row, index) => `<tr data-team="${esc(row.team)}">
-        <td>${index + 1}</td>
-        <td>${esc(row.team)}</td>
-        <td>${row.gp}</td>
-        <td>${record(row)}</td>
-        <td>${row.pts}</td>
-        <td>${goalsCell(row.gf)}</td>
-        <td>${goalsCell(row.ga)}</td>
-      </tr>`
-    )
-    .join("\n")
-
-  const upcoming = data.upcoming
-    .map(
-      (game) =>
-        `<li data-date="${esc(game.date)}" data-ha="${esc(game.ha)}" data-opponent="${esc(game.opponent)}">${esc(formatUpcoming(game))} ${esc(game.ha)} ${esc(game.opponent)}</li>`
-    )
-    .join("\n")
-
-  return `<section class="block" id="house-log" aria-labelledby="h-results">
-    <div class="block-head">
-      <h2 id="h-results">Stars playoff log</h2>
-      <p class="legend">Round robin results for the Stars. The league snapshot above keeps its own totals. Regular-season games are not in this log.</p>
-    </div>
-    ${games}
-    <h3 class="log-h">Stars playoff scoring</h3>
-    <p class="legend">Goals from this playoff log. A dash means assists are still unknown, so points are unknown too. Regular-season totals stay in the league snapshot.</p>
-    <div class="log-scroll">
-      <table class="log-table" id="playoff-skaters">
-        <thead>
-          <tr><th>Player</th><th>GP</th><th>G</th><th>A</th><th>PTS</th></tr>
-        </thead>
-        <tbody>
-          ${skaterRows}
-        </tbody>
-      </table>
-    </div>
-    <h3 class="log-h">Playoff standings</h3>
-    <p class="legend">Order is the verified league order. Points use the regular-season rule, ${data.points_for_a_win} for a win and ${data.points_for_a_tie} for a tie. A dash means the score is not in this log.</p>
-    <div class="log-scroll">
-      <table class="log-table" id="playoff-standings">
-        <thead>
-          <tr><th>Rank</th><th>Team</th><th>GP</th><th>W–L–T</th><th>PTS</th><th>GF</th><th>GA</th></tr>
-        </thead>
-        <tbody>
-          ${standings}
-        </tbody>
-      </table>
-    </div>
-    <h3 class="log-h">Upcoming, 6:00 PM ET</h3>
-    <ul class="log-list" id="playoff-upcoming">${upcoming}</ul>
-  </section>`
 }
