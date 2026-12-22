@@ -467,6 +467,110 @@ async function main(): Promise<void> {
   assert.equal(namedKieran.GA, 29)
   assert.equal(namedKieran.W, 7)
 
+  // Real snapshot shape: Stars skaters are first name plus jersey number.
+  const snapshotSkater = (
+    rank: number,
+    number: number,
+    first_name: string,
+    G: number,
+    A: number,
+    team = "Stars"
+  ) => ({
+    rank,
+    number,
+    first_name,
+    team,
+    GP: 12,
+    G,
+    A,
+    PTS: G + A,
+    PIM: 0,
+    PPG: 0,
+    SHG: 0,
+    GWG: 0,
+  })
+  const realShape = combineHouseSeason({
+    skaters: [
+      snapshotSkater(1, 3, "William", 29, 7),
+      snapshotSkater(2, 19, "Bennett", 15, 7),
+      snapshotSkater(3, 88, "SkaterTwo", 10, 12, "Mustangs"),
+      snapshotSkater(4, 2, "Jack", 5, 7),
+      snapshotSkater(5, 15, "Bennett", 0, 7),
+      snapshotSkater(6, 7, "William", 1, 5),
+      snapshotSkater(7, 6, "Jack", 0, 0),
+      snapshotSkater(8, 5, "Marek", 0, 0),
+      snapshotSkater(9, 4, "Knox", 0, 0),
+      snapshotSkater(10, 16, "Carson", 0, 0),
+      snapshotSkater(11, 8, "Annika", 0, 0),
+      snapshotSkater(12, 10, "Xavier", 0, 0),
+      snapshotSkater(13, 12, "Lexa", 0, 0),
+      snapshotSkater(14, 9, "Liam", 0, 0),
+      ...Array.from({ length: 20 }, (_, index) =>
+        snapshotSkater(15 + index, 40 + index, `League${index + 1}`, 1, 0, "Falcons")
+      ),
+    ],
+    team_skaters: [
+      snapshotSkater(1, 3, "William", 29, 7),
+      snapshotSkater(2, 19, "Bennett", 15, 7),
+      snapshotSkater(4, 2, "Jack", 5, 7),
+      snapshotSkater(5, 15, "Bennett", 0, 7),
+      snapshotSkater(6, 7, "William", 1, 5),
+      snapshotSkater(7, 6, "Jack", 0, 0),
+      snapshotSkater(8, 5, "Marek", 0, 0),
+      snapshotSkater(9, 4, "Knox", 0, 0),
+      snapshotSkater(10, 16, "Carson", 0, 0),
+      snapshotSkater(11, 8, "Annika", 0, 0),
+      snapshotSkater(12, 10, "Xavier", 0, 0),
+      snapshotSkater(13, 12, "Lexa", 0, 0),
+      snapshotSkater(14, 9, "Liam", 0, 0),
+      snapshotSkater(41, 14, "Elliott", 0, 0),
+    ],
+    goalies: SAMPLE.payload.goalies,
+    standings: SAMPLE.payload.standings,
+  })
+  const starsByNumber = (number: number) => realShape.skaters.find((row) => row.team === "Stars" && row.number === number)
+  assert.deepEqual(
+    [2, 19, 15, 7, 3].map((number) => {
+      const row = starsByNumber(number)
+      return row ? [row.number, row.first_name, row.G, row.A, row.PTS] : null
+    }),
+    [
+      [2, "Jack", 6, 10, 16],
+      [19, "Bennett", 16, 9, 25],
+      [15, "Bennett", 1, 8, 9],
+      [7, "William", 2, 5, 7],
+      [3, "William", 38, 10, 48],
+    ]
+  )
+  assert.equal(realShape.skaters.filter((row) => row.team === "Stars").length, 14)
+  assert.ok(realShape.skaters.some((row) => row.team === "Stars" && row.number === 14 && row.PTS === 1))
+  assert.equal(
+    realShape.skaters.filter((row) => row.team === "Stars" && / [A-Z]\.$/.test(row.first_name)).length,
+    0
+  )
+  assert.equal(new Set(realShape.skaters.filter((row) => row.team === "Stars").map((row) => row.number)).size, 14)
+  assert.equal(realShape.team_skaters?.find((row) => row.number === 14)?.A, 1)
+
+  const footerHtml = renderU11StatsPage({
+    ...SAMPLE,
+    source:
+      "GameSheet, WNMH House League 2026-27, U11. Playoff games are not included; the Stars playoff log on the stats page keeps its own totals. Skater and goalie stats are regular season only and remain as of Dec 3, 2026",
+  })
+  assert.doesNotMatch(footerHtml, /Playoff games are not included/)
+  assert.doesNotMatch(footerHtml, /playoff log on the stats page keeps its own totals/)
+  assert.doesNotMatch(footerHtml, /regular season only and remain as of Dec 3, 2026/)
+  assert.match(footerHtml, /Other teams(?:'|&#39;) playoff player stats are not available/)
+  assert.match(footerHtml, /Some Stars playoff assists are still unknown/)
+  const selectFooter = renderU11StatsPage(
+    {
+      ...SELECT_SAMPLE,
+      source:
+        "GameSheet, OMHA Exhibition Select 2026-27, U11. Playoff games are not included; the Stars playoff log on the stats page keeps its own totals.",
+    },
+    U11_SELECT_CONFIG
+  )
+  assert.match(selectFooter, /Playoff games are not included/)
+
   assert.match(html, /11–2–0/)
   assert.match(html, /88–47/)
   assert.match(html, /Kieran O\./)
@@ -483,7 +587,11 @@ async function main(): Promise<void> {
   assert.match(selectHtml, /1–2–0/)
 
   const tally = playoffSkaterTotals()
-  assert.equal(tally.find((row) => row.name === "Marek T.")?.number, null)
+  assert.equal(tally.find((row) => row.name === "Marek T.")?.number, 5)
+  assert.equal(tally.find((row) => row.name === "Jack P.")?.number, 2)
+  assert.equal(tally.find((row) => row.name === "Bennett J.")?.number, 19)
+  assert.equal(tally.find((row) => row.name === "Bennett S.")?.number, 15)
+  assert.equal(tally.find((row) => row.name === "Will C.")?.number, 7)
   assert.deepEqual(
     tally.map((row) => [row.name, row.gp, row.g, row.a, row.pts]),
     [
@@ -514,7 +622,7 @@ async function main(): Promise<void> {
   assert.equal(filledTotals.find((row) => row.name === "Knox M.")?.pts, 6)
   assert.doesNotMatch(html, /Trach/)
   assert.doesNotMatch(html, /Marek T\. #9/)
-  assert.doesNotMatch(html, /Marek T\. #5/)
+  assert.match(html, /Marek T\. #5/)
 
   const jerseySql = fs.readFileSync(new URL("../db/migrations/014_stars_jersey_numbers.sql", import.meta.url), "utf8")
   assert.match(jerseySql, /team_id = 'stars'/)

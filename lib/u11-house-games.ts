@@ -419,6 +419,12 @@ function firstNameCounts(names: string[]): Map<string, number> {
   return counts
 }
 
+function jerseyNumber(value: unknown): number | null {
+  if (value === null || value === undefined || value === "") return null
+  const n = typeof value === "number" ? value : Number(value)
+  return Number.isInteger(n) ? n : null
+}
+
 function findNamedRow<T extends { first_name: string; team: string; number: number | null }>(
   rows: T[],
   team: string,
@@ -427,12 +433,13 @@ function findNamedRow<T extends { first_name: string; team: string; number: numb
   playoffFirstCounts: Map<string, number>
 ): T | undefined {
   const teamRows = rows.filter((row) => row.team === team)
-  const exact = teamRows.filter((row) => row.first_name === name)
-  if (exact.length === 1) return exact[0]
-  if (number !== null) {
-    const byNumber = teamRows.filter((row) => row.number === number)
+  const wanted = jerseyNumber(number)
+  if (wanted !== null) {
+    const byNumber = teamRows.filter((row) => jerseyNumber(row.number) === wanted)
     if (byNumber.length === 1) return byNumber[0]
   }
+  const exact = teamRows.filter((row) => row.first_name === name)
+  if (exact.length === 1) return exact[0]
 
   const first = publicFirst(name)
   const initial = publicInitial(name)
@@ -606,14 +613,31 @@ function mergeStandings(standings: HouseSeasonStanding[], data: HouseLog): House
   )
 }
 
+function cloneSkater(row: HouseSeasonSkater): HouseSeasonSkater {
+  return {
+    ...row,
+    number: jerseyNumber(row.number),
+    first_name: String(row.first_name ?? ""),
+    team: String(row.team ?? ""),
+    GP: Number(row.GP) || 0,
+    G: Number(row.G) || 0,
+    A: Number(row.A) || 0,
+    PTS: Number(row.PTS) || 0,
+    PIM: Number(row.PIM) || 0,
+    PPG: Number(row.PPG) || 0,
+    SHG: Number(row.SHG) || 0,
+    GWG: Number(row.GWG) || 0,
+  }
+}
+
 function mergeSkaters(
   skaters: HouseSeasonSkater[],
   teamSkaters: HouseSeasonSkater[] | undefined,
   data: HouseLog
 ): { skaters: HouseSeasonSkater[]; team_skaters?: HouseSeasonSkater[] } {
   const focus = data.team
-  const league = skaters.map((row) => ({ ...row }))
-  const roster = Array.isArray(teamSkaters) ? teamSkaters.map((row) => ({ ...row })) : undefined
+  const league = skaters.map(cloneSkater)
+  const roster = Array.isArray(teamSkaters) ? teamSkaters.map(cloneSkater) : undefined
   const deltas = playoffSkaterDeltas(data)
   const playoffFirstCounts = firstNameCounts(deltas.map((delta) => delta.name))
 
@@ -633,6 +657,8 @@ function mergeSkaters(
     }
   }
 
+  // Rank the full merged pool first so a Stars player who gains playoff points
+  // can move into the top 40. Slice only after that ranking.
   return {
     skaters: rankSkaters(league).slice(0, 40),
     team_skaters: roster ? rankSkaters(roster) : undefined,

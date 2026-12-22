@@ -11,12 +11,20 @@ export const houseLogData = {
   "points_for_a_tie": 1,
   "regular_season_games": [],
   "jerseys": [
+    { "name": "Jack P.", "number": 2 },
     { "name": "Will B.", "number": 3 },
     { "name": "Knox M.", "number": 4 },
+    { "name": "Marek T.", "number": 5 },
     { "name": "Jack E.", "number": 6 },
+    { "name": "Will C.", "number": 7 },
     { "name": "Annika H.", "number": 8 },
+    { "name": "Liam T.", "number": 9 },
     { "name": "Xavier G.", "number": 10 },
-    { "name": "Carson D.", "number": 16 }
+    { "name": "Lexa B.", "number": 12 },
+    { "name": "Elliott P.", "number": 14 },
+    { "name": "Bennett S.", "number": 15 },
+    { "name": "Carson D.", "number": 16 },
+    { "name": "Bennett J.", "number": 19 }
   ],
   "playoff_standings": [
     { "team": "Mustangs", "gp": 3, "w": 3, "l": 0, "t": 0, "pts": 6, "gf": 18, "ga": 7 },

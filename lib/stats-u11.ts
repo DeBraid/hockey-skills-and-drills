@@ -528,7 +528,10 @@ export function renderU11StatsPage(
     .join("\n")
 
   const pulledLabel = formatTorontoTime(pulledAt)
-  const sourceLabel = source || config.defaultSource
+  const sourceLabel =
+    config.key === U11_HOUSE_CONFIG.key
+      ? houseCombinedSource(source || config.defaultSource)
+      : source || config.defaultSource
 
   const body = `
   <main class="sheet">
@@ -1557,6 +1560,15 @@ ${body}
 </body>
 </html>
 `
+}
+
+function houseCombinedSource(source: string): string {
+  return source
+    .replace(/\s*Playoff games are not included;[^.]*\./gi, "")
+    .replace(/\s*Skater and goalie stats are regular season only and remain as of Dec 3, 2026\.?/gi, "")
+    .replace(/\s{2,}/g, " ")
+    .replace(/\s+\./g, ".")
+    .trim()
 }
 
 function formatTorontoTime(value: string | null): string {
