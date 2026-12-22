@@ -3,6 +3,7 @@
 // (key u11_house_2026-27) and is not modified here. U11 Select is a different key.
 //
 // Public names are first name plus one last initial ("Will B.").
+// Opponent players are jersey numbers ("#4").
 // assists: null means unknown. An array means the helpers are known (empty = unassisted).
 // shots: null means not recorded.
 // goalie / penalty player / goal scorer / goal clock: null means unknown.
@@ -12,8 +13,9 @@
 import { houseLogData } from "./u11-house-2026-27.js"
 
 const PUBLIC_NAME = /^[A-Z][a-z]+ [A-Z]\.$/
+const JERSEY = /^#\d{1,2}$/
 const CLOCK = /^\d{2}:\d{2}$/
-const MARKS = new Set(["game-winning", "shorthanded"])
+const MARKS = new Set(["game-winning", "shorthanded", "power-play"])
 const TIME_ZONE = "America/Toronto"
 
 export interface HouseGoal {
@@ -266,10 +268,10 @@ function checkGame(game: HouseGame, focus: string, errors: string[]): void {
     byTeam.set(goal.team, (byTeam.get(goal.team) || 0) + 1)
     if (goal.clock !== null && !CLOCK.test(goal.clock)) errors.push(`${game.id} clock ${goal.clock}`)
     if (![1, 2, 3].includes(goal.period)) errors.push(`${game.id} period ${goal.period}`)
-    if (goal.scorer !== null && !PUBLIC_NAME.test(goal.scorer)) errors.push(`${game.id} scorer ${goal.scorer}`)
+    if (goal.scorer !== null && !playerRef(goal.scorer, goal.team, focus)) errors.push(`${game.id} scorer ${goal.scorer}`)
     if (goal.assists !== null) {
       if (!Array.isArray(goal.assists)) errors.push(`${game.id} assists must be null or a list of names`)
-      else for (const name of goal.assists) if (!PUBLIC_NAME.test(name)) errors.push(`${game.id} assist ${name}`)
+      else for (const name of goal.assists) if (!playerRef(name, goal.team, focus)) errors.push(`${game.id} assist ${name}`)
     }
     for (const mark of goal.marks || []) if (!MARKS.has(mark)) errors.push(`${game.id} mark ${mark}`)
   }
@@ -292,10 +294,14 @@ function checkGame(game: HouseGame, focus: string, errors: string[]): void {
     if (!CLOCK.test(penalty.clock)) errors.push(`${game.id} penalty clock ${penalty.clock}`)
     if (![1, 2, 3].includes(penalty.period)) errors.push(`${game.id} penalty period`)
     if (!Number.isInteger(penalty.minutes) || penalty.minutes < 0) errors.push(`${game.id} penalty minutes`)
-    if (penalty.player !== null && !PUBLIC_NAME.test(penalty.player)) errors.push(`${game.id} penalty player ${penalty.player}`)
+    if (penalty.player !== null && !playerRef(penalty.player, penalty.team, focus)) errors.push(`${game.id} penalty player ${penalty.player}`)
   }
   if (game.goalie !== null && !PUBLIC_NAME.test(game.goalie)) errors.push(`${game.id} goalie ${game.goalie}`)
   if (game.shots !== null && (!Number.isInteger(game.shots) || game.shots < 0)) errors.push(`${game.id} shots`)
+}
+
+function playerRef(name: string, team: string, focus: string): boolean {
+  return team === focus ? PUBLIC_NAME.test(name) : JERSEY.test(name)
 }
 
 function sum(values: number[] | undefined): number {
