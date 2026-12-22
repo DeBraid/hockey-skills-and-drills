@@ -1563,12 +1563,18 @@ ${body}
 }
 
 function houseCombinedSource(source: string): string {
-  return source
-    .replace(/\s*Playoff games are not included;[^.]*\./gi, "")
-    .replace(/\s*Skater and goalie stats are regular season only and remain as of Dec 3, 2026\.?/gi, "")
-    .replace(/\s{2,}/g, " ")
-    .replace(/\s+\./g, ".")
-    .trim()
+  let text = source.replace(/\s+/g, " ").trim()
+  text = text.replace(/\s*Playoff games are not included;[^.]*\./gi, "")
+  text = text.replace(
+    /Skater and goalie stats are regular season only and remain as of (Dec 3, 2026)\s*(\([^)]+\))?\s*:?\s*/gi,
+    (_match, date: string, note?: string) =>
+      `Skater and goalie stats from the regular season run through ${date}${note ? ` ${note}` : ""}; `
+  )
+  text = text.replace(
+    /\.\s*(\(Stars &(?:amp;)? Lightning through the Dec 3 U11-R42 score sheet\)):\s*/gi,
+    ". Skater and goalie stats from the regular season run through Dec 3, 2026 $1; "
+  )
+  return text.replace(/\s{2,}/g, " ").replace(/\s+\./g, ".").replace(/\s+;/g, ";").trim()
 }
 
 function formatTorontoTime(value: string | null): string {

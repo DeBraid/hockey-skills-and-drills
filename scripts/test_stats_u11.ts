@@ -554,11 +554,19 @@ async function main(): Promise<void> {
   const footerHtml = renderU11StatsPage({
     ...SAMPLE,
     source:
-      "GameSheet, WNMH House League 2026-27, U11. Playoff games are not included; the Stars playoff log on the stats page keeps its own totals. Skater and goalie stats are regular season only and remain as of Dec 3, 2026",
+      "WNMH U11 regular-season standings, pulled Dec 21, 2026 (includes Dec 4 U11-R33, Top Guns 4 at Falcons 3). Playoff games are not included; the Stars playoff log on the stats page keeps its own totals. Skater and goalie stats are regular season only and remain as of Dec 3, 2026 (Stars & Lightning through the Dec 3 U11-R42 score sheet): the Dec 4 U11-R33 score sheet is not available from the Stars coach dashboard, and Oct 22 U11-R16 is still unposted in GameSheet.",
   })
+  const footerDom = new JSDOM(footerHtml)
+  const footerText = footerDom.window.document.querySelector("footer.colophon")?.textContent || ""
+  footerDom.window.close()
   assert.doesNotMatch(footerHtml, /Playoff games are not included/)
   assert.doesNotMatch(footerHtml, /playoff log on the stats page keeps its own totals/)
   assert.doesNotMatch(footerHtml, /regular season only and remain as of Dec 3, 2026/)
+  assert.doesNotMatch(footerText, /\.\s*\(Stars &(?:amp;)? Lightning/)
+  assert.match(
+    footerText,
+    /Skater and goalie stats from the regular season run through Dec 3, 2026 \(Stars & Lightning through the Dec 3 U11-R42 score sheet\); the Dec 4 U11-R33 score sheet is not available from the Stars coach dashboard, and Oct 22 U11-R16 is still unposted in GameSheet\./
+  )
   assert.match(footerHtml, /Other teams(?:'|&#39;) playoff player stats are not available/)
   assert.match(footerHtml, /Some Stars playoff assists are still unknown/)
   const selectFooter = renderU11StatsPage(
